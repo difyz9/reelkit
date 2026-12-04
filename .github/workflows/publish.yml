@@ -232,7 +232,11 @@ jobs:
         id: changelog
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          NOTES=$(awk "/^## \[?${VERSION}\]?/,/^## \[?[0-9]/" CHANGELOG.md | grep -v "^## " | head -50)
+          NOTES=$(awk -v heading="## [${VERSION}]" '
+            index($0, heading) == 1 { capture = 1; next }
+            capture && /^## / { exit }
+            capture { print }
+          ' CHANGELOG.md)
           if [ -z "$NOTES" ]; then
             NOTES="Released ${VERSION}. See CHANGELOG.md for details."
           fi
