@@ -7,8 +7,8 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-from mkcli import Client, CLIError, build_payload, main, make_parser
-from mkcli.domain.storyboard import compile_spec
+from reelkit import Client, CLIError, build_payload, main, make_parser
+from reelkit.domain.storyboard import compile_spec
 
 
 def scene():

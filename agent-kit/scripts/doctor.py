@@ -12,7 +12,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 paths = [str(root / "src"), os.environ.get("PYTHONPATH", "")]
 result = subprocess.run(
-    [sys.executable, "-m", "mkcli.agent", "--root", str(root)],
+    [sys.executable, "-m", "reelkit.agent", "--root", str(root)],
     cwd=root,
     input=json.dumps({"operation": "doctor"}),
     text=True,
@@ -26,6 +26,6 @@ if result.returncode:
     raise SystemExit(result.returncode)
 report = json.loads(result.stdout)
 report["data"]["pi"] = shutil.which("pi")
-report["data"]["loader_installed"] = (root / ".pi/extensions/mk-agent.ts").is_file()
-report["data"]["skill_installed"] = (root / ".pi/skills/mk-agent/SKILL.md").is_file()
+report["data"]["loader_installed"] = (root / ".pi/extensions/reelkit-agent.ts").is_file()
+report["data"]["skill_installed"] = (root / ".pi/skills/reelkit-agent/SKILL.md").is_file()
 print(json.dumps(report, ensure_ascii=False, indent=2))

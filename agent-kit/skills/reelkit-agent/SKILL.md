@@ -1,5 +1,5 @@
 ---
-name: mk-agent
+name: reelkit-agent
 description: Plan and produce short-drama image/video assets using this project's KIE and Metaso APIs. Use for creative briefs, reference consistency, generation, task recovery and local media inspection.
 ---
 

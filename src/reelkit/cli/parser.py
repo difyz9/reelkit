@@ -17,7 +17,7 @@ def positive_number(value):
 
 def make_parser():
     parser = argparse.ArgumentParser(
-        prog="mk",
+        prog="reelkit",
         description="Metaso MiniMax H3 CLI (generation requests are billable)",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")

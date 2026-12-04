@@ -1,10 +1,10 @@
-mk-cli
-Copyright (c) 2026 mk-cli contributors
+reelkit
+Copyright (c) 2026 reelkit contributors
 
 This repository is licensed per directory:
 
 - All code outside `agent-kit/` is licensed under the MIT License; see LICENSE.
-  That covers `src/mkcli/`, `tests/`, `examples/`, `skills/` and `docs/`.
+  That covers `src/reelkit/`, `tests/`, `examples/`, `skills/` and `docs/`.
 - `agent-kit/` is adapted from the DramaClaw Agent Kit (SuperTale CE) and stays
   under the Elastic License 2.0. See `agent-kit/LICENSES/Elastic-2.0.txt` and
   `agent-kit/NOTICE`. The Elastic License 2.0 is source-available, not an OSI

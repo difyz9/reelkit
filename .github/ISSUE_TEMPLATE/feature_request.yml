@@ -22,9 +22,9 @@ body:
       label: 影响的范围
       multiple: true
       options:
-        - CLI 命令与参数（src/mkcli/cli）
-        - HTTP/轮询/下载（src/mkcli/api）
-        - 请求体与校验规则（src/mkcli/domain）
+        - CLI 命令与参数（src/reelkit/cli）
+        - HTTP/轮询/下载（src/reelkit/api）
+        - 请求体与校验规则（src/reelkit/domain）
         - 分镜编译（prompt build/lint）
         - agent 桥接协议
         - 文档与示例

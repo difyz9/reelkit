@@ -1,4 +1,4 @@
-"""Allow execution with python -m mkcli."""
+"""Allow execution with python -m reelkit."""
 
 import sys
 

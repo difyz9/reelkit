@@ -7,7 +7,7 @@
 ## 安装与运行
 
 ```bash
-pipx install mk-cli        # 推荐：隔离环境 + 命令进 PATH
+pipx install reelkit        # 推荐：隔离环境 + 命令进 PATH
 # 或
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # 开发
 ```
@@ -15,11 +15,11 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # 开发
 未安装时也可以从仓库根目录直接运行：
 
 ```bash
-PYTHONPATH=src python3 -m mkcli --help
+PYTHONPATH=src python3 -m reelkit --help
 ```
 
-安装后命令为 `mk`（等价于 `python3 -m mkcli`）。
-`mk --version` 打印当前版本。
+安装后命令为 `reelkit`（等价于 `python3 -m reelkit`）。
+`reelkit --version` 打印当前版本。
 
 ## 命令总览
 
@@ -38,9 +38,9 @@ PYTHONPATH=src python3 -m mkcli --help
 `image` 与 `kie` 的命令放在**末级子命令之后**。例如：
 
 ```bash
-mk create --prompt '雨夜橘猫' --timeout 120
-mk image create --prompt '水彩纸船' --timeout 120
-mk kie models --timeout 120
+reelkit create --prompt '雨夜橘猫' --timeout 120
+reelkit image create --prompt '水彩纸船' --timeout 120
+reelkit kie models --timeout 120
 ```
 
 优先使用环境变量（`METASO_API_KEY` / `KIE_API_KEY`），避免 Key 出现在命令历史里。
@@ -56,8 +56,8 @@ CLI 不会自动读取 `.env`，需要时自行导出：`set -a; . ./.env; set +
 ## 从文件读取输入
 
 ```bash
-mk create --prompt-file prompt.txt --dry-run
-mk create --json request.json --dry-run
+reelkit create --prompt-file prompt.txt --dry-run
+reelkit create --json request.json --dry-run
 ```
 
 - `--prompt-file` 使用 UTF-8 文本。
@@ -82,10 +82,10 @@ mk create --json request.json --dry-run
 ## 查询、等待、下载、余额
 
 ```bash
-mk query TASK_ID
-mk wait TASK_ID --interval 5 --wait-timeout 1800
-mk download TASK_ID --wait --output result.mp4
-mk balance
+reelkit query TASK_ID
+reelkit wait TASK_ID --interval 5 --wait-timeout 1800
+reelkit download TASK_ID --wait --output result.mp4
+reelkit balance
 ```
 
 - 轮询默认间隔 5 秒、总等待上限 1800 秒，单次 HTTP 超时 60 秒。
@@ -125,7 +125,7 @@ mk balance
 
 ```python
 import os
-from mkcli import Client
+from reelkit import Client
 
 client = Client(os.environ["METASO_API_KEY"])
 created = client.create(

@@ -10,7 +10,7 @@ agent-kit/
 ├── manifest.json
 ├── package.json
 ├── hosts/pi/extension.ts
-├── skills/mk-agent/SKILL.md
+├── skills/reelkit-agent/SKILL.md
 ├── scripts/install_skill.py
 ├── scripts/doctor.py
 ├── scripts/run_pi.py
@@ -31,8 +31,8 @@ python3 agent-kit/scripts/doctor.py
 python3 agent-kit/scripts/run_pi.py
 ```
 
-安装只创建项目内 `.pi/extensions/mk-agent.ts` 和
-`.pi/skills/mk-agent/SKILL.md`，不修改用户全局 Pi 配置或 settings。
+安装只创建项目内 `.pi/extensions/reelkit-agent.ts` 和
+`.pi/skills/reelkit-agent/SKILL.md`，不修改用户全局 Pi 配置或 settings。
 重复安装相同内容可成功；遇到不同内容或符号链接会停止，需人工核对。
 升级 Skill 后若安装副本不同，也需人工核对，不自动覆盖。
 
@@ -62,9 +62,9 @@ Pi 的模型登录与模型推理费用仍由 Pi 自身配置，不包含在媒�
 
 Pi 内可用 `/media-status` 查看本地任务，不触发模型推理。
 
-宿主用 `shell:false` 子进程向 `python3 -m mkcli.agent --root <项目目录>`
+宿主用 `shell:false` 子进程向 `python3 -m reelkit.agent --root <项目目录>`
 发送一份 stdin JSON；stdout 仅返回一份 `{ok,data}` 或 `{ok:false,error}`。
-诊断走 stderr，失败退出码为 1。可用 `MK_AGENT_PYTHON` 指定 Python 可执行文件。
+诊断走 stderr，失败退出码为 1。可用 `REELKIT_AGENT_PYTHON` 指定 Python 可执行文件。
 协议输入上限 256 KiB，生成 payload 上限 128 KiB；优先使用公开素材 URL。
 尚未集成本地素材上传。
 
@@ -72,10 +72,10 @@ Pi 内可用 `/media-status` 查看本地任务，不触发模型推理。
 
 ```bash
 printf '%s' '{"operation":"prepare","provider":"kie","command":"create","payload":{"model":"gpt-image-2-5-flare-text-to-image","input":{"prompt":"A river at dawn","resolution":"1K","aspect_ratio":"1:1"}}}' |
-  PYTHONPATH=src python3 -m mkcli.agent
+  PYTHONPATH=src python3 -m reelkit.agent
 ```
 
-安装后也可以用 `mk-agent`（等价于上面的模块入口）。协议细节见
+安装后也可以用 `reelkit-agent`（等价于上面的模块入口）。协议细节见
 [`docs/agent-bridge.md`](../docs/agent-bridge.md)。
 
 H3、Seedance、H3-Image 的请求字段见 [`docs/providers/metaso.md`](../docs/providers/metaso.md)，KIE 见 [`docs/providers/kie.md`](../docs/providers/kie.md)。

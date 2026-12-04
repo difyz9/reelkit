@@ -9,9 +9,9 @@ import { execFileSync } from "node:child_process";
 const sdkPath = process.argv[2];
 if (!sdkPath) throw new Error("Pass the installed Pi package's dist/index.js path");
 const source = fileURLToPath(new URL("../", import.meta.url));
-const root = await mkdtemp(join(tmpdir(), "mk-pi-test-"));
+const root = await mkdtemp(join(tmpdir(), "reelkit-pi-test-"));
 let session;
-const previousPython = process.env.MK_AGENT_PYTHON;
+const previousPython = process.env.REELKIT_AGENT_PYTHON;
 const previousPythonPath = process.env.PYTHONPATH;
 try {
   await cp(join(source, "src"), join(root, "src"), { recursive: true });
@@ -20,7 +20,7 @@ try {
   const fakePython = join(root, "fake-python");
   await cp(join(source, "tests/pi_fake_python.py"), fakePython);
   await chmod(fakePython, 0o700);
-  process.env.MK_AGENT_PYTHON = fakePython;
+  process.env.REELKIT_AGENT_PYTHON = fakePython;
   execFileSync("python3", [join(root, "agent-kit/scripts/install_skill.py")], { cwd: root });
   const sdk = await import(pathToFileURL(resolve(sdkPath)).href);
   globalThis.fetch = async () => { throw new Error("Network forbidden in Pi smoke test"); };
@@ -31,12 +31,12 @@ try {
     cwd: root, agentDir, settingsManager,
     noExtensions: true, noSkills: true, noContextFiles: true,
     noPromptTemplates: true, noThemes: true, disabledBuiltinExtensions: ["mcp"],
-    additionalExtensionPaths: [join(root, ".pi/extensions/mk-agent.ts")],
-    additionalSkillPaths: [join(root, ".pi/skills/mk-agent")],
+    additionalExtensionPaths: [join(root, ".pi/extensions/reelkit-agent.ts")],
+    additionalSkillPaths: [join(root, ".pi/skills/reelkit-agent")],
   });
   await loader.reload();
   assert.deepEqual(loader.getExtensions().errors, []);
-  assert.equal(loader.getSkills().skills[0]?.name, "mk-agent");
+  assert.equal(loader.getSkills().skills[0]?.name, "reelkit-agent");
   ({ session } = await sdk.createAgentSession({
     cwd: root, agentDir, settingsManager, resourceLoader: loader,
     sessionManager: sdk.SessionManager.inMemory(root), noTools: "builtin",
@@ -89,8 +89,8 @@ try {
   await assert.rejects(call("media_doctor", {}, cancelled.signal), /aborted/);
   console.log(`Pi SDK smoke passed: ${names.length} tools, skill, bridge, headless denial, UI cancel/approve and abort.`);
 } finally {
-  if (previousPython === undefined) delete process.env.MK_AGENT_PYTHON;
-  else process.env.MK_AGENT_PYTHON = previousPython;
+  if (previousPython === undefined) delete process.env.REELKIT_AGENT_PYTHON;
+  else process.env.REELKIT_AGENT_PYTHON = previousPython;
   if (previousPythonPath === undefined) delete process.env.PYTHONPATH;
   else process.env.PYTHONPATH = previousPythonPath;
   session?.dispose();

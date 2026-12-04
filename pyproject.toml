@@ -3,14 +3,14 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mk-cli"
+name = "reelkit"
 dynamic = ["version"]
 description = "Command-line client for Metaso MiniMax H3 / Seedance video, H3-Image and KIE image and sound APIs"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
-authors = [{ name = "mk-cli contributors" }]
+authors = [{ name = "reelkit contributors" }]
 keywords = [
   "cli",
   "h3",
@@ -46,24 +46,24 @@ dev = [
 ]
 
 [project.scripts]
-mk = "mkcli.cli:main"
-mk-agent = "mkcli.agent.__main__:main"
+reelkit = "reelkit.cli:main"
+reelkit-agent = "reelkit.agent.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/mk-cli"
-Repository = "https://github.com/OWNER/mk-cli"
-Issues = "https://github.com/OWNER/mk-cli/issues"
-Changelog = "https://github.com/OWNER/mk-cli/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/OWNER/mk-cli/tree/main/docs"
+Homepage = "https://github.com/OWNER/reelkit"
+Repository = "https://github.com/OWNER/reelkit"
+Issues = "https://github.com/OWNER/reelkit/issues"
+Changelog = "https://github.com/OWNER/reelkit/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/OWNER/reelkit/tree/main/docs"
 
 # ---------------------------------------------------------------------------
 # Hatch build — src layout, version read from the package
 # ---------------------------------------------------------------------------
 [tool.hatch.version]
-path = "src/mkcli/_version.py"
+path = "src/reelkit/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mkcli"]
+packages = ["src/reelkit"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -95,7 +95,7 @@ select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["mkcli"]
+known-first-party = ["reelkit"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -110,7 +110,7 @@ pythonpath = ["src"]
 addopts = "-ra"
 
 [tool.coverage.run]
-source = ["mkcli"]
+source = ["reelkit"]
 branch = true
 
 [tool.coverage.report]

@@ -1,4 +1,4 @@
-# mk-cli
+# reelkit
 
 Command-line client for the [Metaso](https://metaso.cn/minimax-h3) MiniMax H3 and
 [KIE](https://docs.kie.ai) media APIs: video (H3 / Seedance), Context IR prompt
@@ -22,14 +22,14 @@ offline storyboard compiler. Python 3.10+, **standard library only** at runtime.
   `0` ok, `1` failure, `2` usage, `130` interrupted.
 - Downloads are atomic, never overwrite existing files, and never send the API key
   to the CDN.
-- `mk-agent` is a one-JSON-in / one-JSON-out subprocess protocol for agent
+- `reelkit-agent` is a one-JSON-in / one-JSON-out subprocess protocol for agent
   hosts, with immutable request snapshots and single-claim submits so a retry can
   never double-charge.
 
 ## Install
 
 ```bash
-pipx install mk-cli
+pipx install reelkit
 ```
 
 From source:
@@ -38,7 +38,7 @@ From source:
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 # without installing:
-PYTHONPATH=src python3 -m mkcli --help
+PYTHONPATH=src python3 -m reelkit --help
 ```
 
 ## Quick start
@@ -48,15 +48,15 @@ export METASO_API_KEY='your Metaso API key'
 export KIE_API_KEY='your KIE API key'      # only for `kie`; the two never mix
 
 # 1. Inspect the request body offline — no charge
-mk create --prompt 'An orange cat in a rainy street' --resolution 768P --duration 5 --dry-run
+reelkit create --prompt 'An orange cat in a rainy street' --resolution 768P --duration 5 --dry-run
 
 # 2. Submit, wait and download (billable)
-mk create --prompt 'An orange cat in a rainy street' \
+reelkit create --prompt 'An orange cat in a rainy street' \
   --resolution 768P --duration 5 --ratio 16:9 --output cat.mp4
 
 # 3. Recover after a timeout instead of resubmitting
-mk wait TASK_ID --interval 5 --wait-timeout 1800
-mk download TASK_ID --wait --output cat.mp4
+reelkit wait TASK_ID --interval 5 --wait-timeout 1800
+reelkit download TASK_ID --wait --output cat.mp4
 ```
 
 ## Commands

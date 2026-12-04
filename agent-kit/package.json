@@ -1,11 +1,11 @@
 {
-  "name": "mk-agent-kit",
+  "name": "reelkit-agent-kit",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "Elastic-2.0",
   "pi": {
     "extensions": ["./hosts/pi/extension.ts"],
-    "skills": ["./skills/mk-agent"]
+    "skills": ["./skills/reelkit-agent"]
   }
 }

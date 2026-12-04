@@ -1,6 +1,6 @@
 {
-  "schema_version": "mk.agent-kit.v1",
-  "name": "mk-agent-kit",
+  "schema_version": "reelkit.agent-kit.v1",
+  "name": "reelkit-agent-kit",
   "version": "0.1.0",
   "license": "Elastic-2.0",
   "source": "Adapted from DramaClaw Agent Kit (directory layout and host installation pattern)",
@@ -10,10 +10,10 @@
   "requires": {
     "python": ">=3.10",
     "pi_tested_version": "1.5.2",
-    "python_module": "mkcli.agent"
+    "python_module": "reelkit.agent"
   },
   "skills": [
-    "skills/mk-agent"
+    "skills/reelkit-agent"
   ],
   "extensions": [
     "hosts/pi/extension.ts"

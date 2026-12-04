@@ -11,9 +11,9 @@ from pathlib import Path
 def install(root):
     root = Path(root).resolve()
     kit = root / "agent-kit"
-    source = kit / "skills" / "mk-agent"
-    target = root / ".pi" / "skills" / "mk-agent"
-    loader = root / ".pi" / "extensions" / "mk-agent.ts"
+    source = kit / "skills" / "reelkit-agent"
+    target = root / ".pi" / "skills" / "reelkit-agent"
+    loader = root / ".pi" / "extensions" / "reelkit-agent.ts"
     extension = kit / "hosts" / "pi" / "extension.ts"
     relative = os.path.relpath(extension, loader.parent).replace(os.sep, "/")
     content = f'export {{ default }} from "{relative}";\n'

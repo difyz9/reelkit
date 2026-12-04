@@ -72,9 +72,9 @@ jobs:
       - name: Install the wheel and smoke the entry points
         run: |
           python -m pip install dist/*.whl
-          mk --version
-          mk create --prompt 'test' --dry-run > /dev/null
-          echo '{"operation":"doctor"}' | mk-agent --root "$PWD" > /dev/null
+          reelkit --version
+          reelkit create --prompt 'test' --dry-run > /dev/null
+          echo '{"operation":"doctor"}' | reelkit-agent --root "$PWD" > /dev/null
       - name: Check the wheel payload
         run: |
           python - <<'PY'

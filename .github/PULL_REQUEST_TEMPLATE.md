@@ -4,10 +4,10 @@
 
 ## 影响面
 
-- [ ] `src/mkcli/cli/`
-- [ ] `src/mkcli/api/`
-- [ ] `src/mkcli/domain/`
-- [ ] `src/mkcli/agent/`
+- [ ] `src/reelkit/cli/`
+- [ ] `src/reelkit/api/`
+- [ ] `src/reelkit/domain/`
+- [ ] `src/reelkit/agent/`
 - [ ] 文档 / 示例
 - [ ] agent-kit（Elastic-2.0 目录）
 

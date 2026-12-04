@@ -3,41 +3,41 @@
 ## 目录结构
 
 ```text
-mk-cli/
-├── src/mkcli/              # 可安装的 Python 包（唯一的运行时源码）
-│   ├── __init__.py         # 公开 API 与 __version__
-│   ├── __main__.py         # python -m mkcli
-│   ├── _version.py         # 版本号唯一来源，pyproject 从中读取
-│   ├── constants.py        # API 路径、分辨率、画幅、模型表
-│   ├── errors.py           # CLIError：唯一的预期异常类型
-│   ├── urls.py             # 共用的 HTTP(S) URL 校验
-│   ├── cli/                # 命令行层
-│   │   ├── __init__.py     # 入口、退出码、错误脱敏
-│   │   ├── parser.py       # argparse 定义
-│   │   ├── commands.py     # 秘塔命令编排
-│   │   ├── kie.py          # KIE 命令（独立凭证）
-│   │   └── output.py       # stdout 的 JSON 输出
-│   ├── api/                # 传输层
-│   │   ├── client.py       # 鉴权、请求、轮询、任务查询
-│   │   ├── kie.py          # KIE 信封、目录/schema 检查、任务生命周期
-│   │   └── downloads.py    # 无鉴权 CDN 下载、临时文件与原子发布
-│   ├── domain/             # 规则层，无网络 I/O
-│   │   ├── payloads.py     # 命令行参数 → 请求体
-│   │   ├── validation.py   # 视频请求体校验
-│   │   ├── images.py       # H3-Image 参数、参考图、幂等键
-│   │   ├── kie.py          # KIE 参数与结果解析
-│   │   ├── storyboard.py   # 结构化分镜编译器
-│   │   └── tasks.py        # 任务状态归一化与失败检查
-│   └── agent/              # agent 宿主协议
-│       ├── __main__.py     # 单 JSON stdin/stdout
-│       ├── bridge.py       # 固定操作表与输出路径约束
-│       ├── credentials.py  # 只读具名 .env 变量
-│       └── store.py        # SQLite 请求快照与一次性认领
-├── tests/                  # 离线测试（本地 HTTP 模拟，无真实计费请求）
-├── examples/               # 可直接 --dry-run 的示例请求
-├── docs/                   # 用户与维护者文档
-├── skills/mk/              # 供 agent 通过 bash 驱动 CLI 的 Skill
-└── agent-kit/              # Pi 宿主集成（Elastic-2.0，独立许可）
+reelkit/
+├── src/reelkit/              # 可安装的 Python 包（唯一的运行时源码）
+│   ├── __init__.py           # 公开 API 与 __version__
+│   ├── __main__.py           # python -m reelkit
+│   ├── _version.py           # 版本号唯一来源，pyproject 从中读取
+│   ├── constants.py          # API 路径、分辨率、画幅、模型表
+│   ├── errors.py             # CLIError：唯一的预期异常类型
+│   ├── urls.py               # 共用的 HTTP(S) URL 校验
+│   ├── cli/                  # 命令行层
+│   │   ├── __init__.py       # 入口、退出码、错误脱敏
+│   │   ├── parser.py         # argparse 定义
+│   │   ├── commands.py       # 秘塔命令编排
+│   │   ├── kie.py            # KIE 命令（独立凭证）
+│   │   └── output.py         # stdout 的 JSON 输出
+│   ├── api/                  # 传输层
+│   │   ├── client.py         # 鉴权、请求、轮询、任务查询
+│   │   ├── kie.py            # KIE 信封、目录/schema 检查、任务生命周期
+│   │   └── downloads.py      # 无鉴权 CDN 下载、临时文件与原子发布
+│   ├── domain/               # 规则层，无网络 I/O
+│   │   ├── payloads.py       # 命令行参数 → 请求体
+│   │   ├── validation.py     # 视频请求体校验
+│   │   ├── images.py         # H3-Image 参数、参考图、幂等键
+│   │   ├── kie.py            # KIE 参数与结果解析
+│   │   ├── storyboard.py     # 结构化分镜编译器
+│   │   └── tasks.py          # 任务状态归一化与失败检查
+│   └── agent/                # agent 宿主协议
+│       ├── __main__.py       # 单 JSON stdin/stdout
+│       ├── bridge.py         # 固定操作表与输出路径约束
+│       ├── credentials.py    # 只读具名 .env 变量
+│       └── store.py          # SQLite 请求快照与一次性认领
+├── tests/                    # 离线测试（本地 HTTP 模拟，无真实计费请求）
+├── examples/                 # 可直接 --dry-run 的示例请求
+├── docs/                     # 用户与维护者文档
+├── skills/reelkit/           # 供 agent 通过 bash 驱动 CLI 的 Skill
+└── agent-kit/                # Pi 宿主集成（Elastic-2.0，独立许可）
 ```
 
 ## 分层与依赖方向
@@ -114,7 +114,7 @@ stdout 只输出 JSON（可能是多段 JSON，例如创建响应 + 完成响应
 
 ## Agent 桥接
 
-`mk-agent` 提供与 CLI 完全独立的稳定契约：一次调用、一个输入 JSON、
+`reelkit-agent` 提供与 CLI 完全独立的稳定契约：一次调用、一个输入 JSON、
 一个输出 JSON。它把「准备 → 预检 → 人工审批 → 提交 → 查询 → 下载」拆成
 不可跳过的步骤，并用 SQLite 记录请求快照，避免重复扣费。详见
 [agent-bridge.md](agent-bridge.md)。

@@ -1,8 +1,8 @@
 """Command-line and library client for Metaso MiniMax H3 and KIE media APIs.
 
 The import surface below is the supported public API. Command-line entry
-points live in :mod:`mkcli.cli`; the JSON subprocess protocol used by
-agent hosts lives in :mod:`mkcli.agent`.
+points live in :mod:`reelkit.cli`; the JSON subprocess protocol used by
+agent hosts lives in :mod:`reelkit.agent`.
 """
 
 from ._version import __version__

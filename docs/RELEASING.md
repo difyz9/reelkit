@@ -1,6 +1,6 @@
 # 发布指南
 
-版本号的唯一来源是 [`src/mkcli/_version.py`](../src/mkcli/_version.py)。
+版本号的唯一来源是 [`src/reelkit/_version.py`](../src/reelkit/_version.py)。
 `pyproject.toml` 用 `[tool.hatch.version]` 从该文件读取，不要在两处分别改。
 
 ## 方式 A — 推 Tag 自动发布（推荐）
@@ -10,7 +10,7 @@
 
 ```bash
 # 1. 改版本号并补 CHANGELOG
-$EDITOR src/mkcli/_version.py      # __version__ = "0.2.0"
+$EDITOR src/reelkit/_version.py      # __version__ = "0.2.0"
 $EDITOR CHANGELOG.md               # ## [0.2.0] - YYYY-MM-DD
 
 # 2. 本地跑一遍检查
@@ -31,7 +31,7 @@ git push origin v0.2.0
 
 给合并到 `main` 的 PR 加 `release: patch` / `release: minor` / `release: major`
 标签，[`auto-tag.yml`](../.github/workflows/auto-tag.yml) 会提升
-`src/mkcli/_version.py`、提交、打 Tag 并推送，随后自动触发发布。
+`src/reelkit/_version.py`、提交、打 Tag 并推送，随后自动触发发布。
 
 ## 方式 C — 本地手动发布
 
@@ -54,7 +54,7 @@ rm -rf dist/ build/
 
 已发布的版本号不可覆盖，构建有误只能递增版本号重发。
 
-> 若上传报 `403 Forbidden`，先确认 PyPI 上 `mk-cli` 是否已被占用；
+> 若上传报 `403 Forbidden`，先确认 PyPI 上 `reelkit` 是否已被占用；
 > 若 `429 Too Many Requests`，说明触发了新项目速率限制（每 24 小时最多 4 个新包名），
 > 等 24 小时后重跑工作流即可，**不需要重新打 Tag**。
 
@@ -68,7 +68,7 @@ rm -rf dist/ build/
    | --- | --- |
    | Publisher | GitHub Actions |
    | Repository owner | 你的 GitHub 用户名 |
-   | Repository name | `mk-cli` |
+   | Repository name | `reelkit` |
    | Workflow filename | `publish.yml` |
    | Environment name | `pypi` |
 
@@ -89,21 +89,21 @@ grep -rn "OWNER" pyproject.toml .github README.md README.en.md
 3. `README.md` / `README.en.md` 可以加徽章（替换 `<owner>`）：
 
    ```markdown
-   [![CI](https://github.com/<owner>/mk-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/mk-cli/actions/workflows/ci.yml)
-   [![PyPI version](https://img.shields.io/pypi/v/mk-cli.svg)](https://pypi.org/project/mk-cli/)
-   [![Python versions](https://img.shields.io/pypi/pyversions/mk-cli.svg)](https://pypi.org/project/mk-cli/)
+   [![CI](https://github.com/<owner>/reelkit/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/reelkit/actions/workflows/ci.yml)
+   [![PyPI version](https://img.shields.io/pypi/v/reelkit.svg)](https://pypi.org/project/reelkit/)
+   [![Python versions](https://img.shields.io/pypi/pyversions/reelkit.svg)](https://pypi.org/project/reelkit/)
    [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
    ```
 
-4. 仓库名设为 `mk-cli`，描述与主题（`cli`、`video-generation`、`metaso`）可在
+4. 仓库名设为 `reelkit`，描述与主题（`cli`、`video-generation`、`metaso`）可在
    GitHub 仓库设置里补。
 
 ## 发布后自检
 
 ```bash
-pipx install mk-cli
-mk --version
-mk create --prompt 'test' --dry-run
+pipx install reelkit
+reelkit --version
+reelkit create --prompt 'test' --dry-run
 ```
 
 同时确认 PyPI 页面渲染了 README、`LICENSE` 与项目链接。

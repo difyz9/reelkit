@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from mkcli import Client, CLIError, build_payload, main, make_parser, validate_payload
-from mkcli.domain.images import validate_image_payload
+from reelkit import Client, CLIError, build_payload, main, make_parser, validate_payload
+from reelkit.domain.images import validate_image_payload
 
 
 class ModelTests(unittest.TestCase):

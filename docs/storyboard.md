@@ -6,15 +6,15 @@
 
 ```bash
 # 纯离线，不需要 Key，不触发 Context IR 或生成费用
-mk prompt build --spec examples/scene.json
-mk prompt lint --spec examples/scene.json
-mk prompt build --spec examples/reference-scene.json
+reelkit prompt build --spec examples/scene.json
+reelkit prompt lint --spec examples/scene.json
+reelkit prompt build --spec examples/reference-scene.json
 
 # 检查真正发给 API 的请求
-mk create --spec examples/scene.json --dry-run
+reelkit create --spec examples/scene.json --dry-run
 
 # 确认后提交，等待并下载（会收费）
-mk create --spec examples/scene.json --output result.mp4
+reelkit create --spec examples/scene.json --output result.mp4
 ```
 
 - `prompt build` 输出 `mode`、`prompt`、`warnings`。

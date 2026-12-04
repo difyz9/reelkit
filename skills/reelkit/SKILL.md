@@ -1,5 +1,5 @@
 ---
-name: mk
+name: reelkit
 description: Generate video and images with this project's Metaso MiniMax-H3 / Seedance / H3-Image and KIE GPT Image 2/2.5 CLIs. Use for 文生视频, 图生视频, 首尾帧, 参考素材, 分镜脚本编译, 文生图/改图, 任务查询/等待/下载, 余额, and local payload validation. Billable: always dry-run first and confirm before real submits.
 ---
 
@@ -10,10 +10,10 @@ Python 3.10+, standard library only. No host-specific tools are required:
 drive it through `bash`.
 
 Commands below assume cwd is the project root (the directory containing
-`pyproject.toml` and `src/mkcli/`; this file lives in `skills/mk/`,
+`pyproject.toml` and `src/reelkit/`; this file lives in `skills/reelkit/`,
 so the root is two levels up). Without installing, run
-`PYTHONPATH=src python3 -m mkcli …` from the root; or install once with
-`python3 -m venv .venv && .venv/bin/pip install -e .` and call `mk`.
+`PYTHONPATH=src python3 -m reelkit …` from the root; or install once with
+`python3 -m venv .venv && .venv/bin/pip install -e .` and call `reelkit`.
 
 ## Ground rules
 
@@ -68,11 +68,11 @@ H3-Image.** Unless the user pins a provider or model:
 
 ```bash
 # Offline check first: validates the request, no key, no charge
-python3 -m mkcli create --prompt '雨夜橘猫' --resolution 768P --duration 5 --dry-run
-python3 -m mkcli create --spec examples/scene.json --dry-run
+python3 -m reelkit create --prompt '雨夜橘猫' --resolution 768P --duration 5 --dry-run
+python3 -m reelkit create --spec examples/scene.json --dry-run
 
 # Submit (billable), optionally wait and download
-python3 -m mkcli create --prompt '镜头缓慢推进，人物微笑' \
+python3 -m reelkit create --prompt '镜头缓慢推进，人物微笑' \
   --first-frame https://example.com/a.jpg --last-frame https://example.com/b.jpg \
   --image https://example.com/character.jpg --resolution 2K --duration 8 \
   --output result.mp4
@@ -97,9 +97,9 @@ Deterministic local compile of the six-block brief; supports T2VA/I2VA/FL2VA/
 L2VA/Ref2VA, shots and reference roles.
 
 ```bash
-python3 -m mkcli prompt lint --spec examples/scene.json   # valid|errors|warnings
-python3 -m mkcli prompt build --spec examples/scene.json  # mode|prompt|warnings
-python3 -m mkcli create --spec examples/scene.json --dry-run
+python3 -m reelkit prompt lint --spec examples/scene.json   # valid|errors|warnings
+python3 -m reelkit prompt build --spec examples/scene.json  # mode|prompt|warnings
+python3 -m reelkit create --spec examples/scene.json --dry-run
 ```
 
 Required: `subject`; `action` unless `shots` exist. Optional: `scene`, `visual`,
@@ -118,14 +118,14 @@ Fallback only: KIE text-to-image is the default for image generation (see
 Provider routing). Use this when H3-Image-specific inputs or rules are needed.
 
 ```bash
-python3 -m mkcli image create --prompt '水彩纸船' --size 2560x1440 \
+python3 -m reelkit image create --prompt '水彩纸船' --size 2560x1440 \
   --output-format webp --output-compression 95 --dry-run
-python3 -m mkcli image create --prompt '保留 <Picture 1> 的纸船，背景换成日落湖面' \
+python3 -m reelkit image create --prompt '保留 <Picture 1> 的纸船，背景换成日落湖面' \
   --image https://example.com/boat.png --no-enhance-prompt \
   --output-format png --output boat.png
-python3 -m mkcli image query TASK_ID    # image tasks need the image path
-python3 -m mkcli image wait TASK_ID --interval 5 --wait-timeout 1800
-python3 -m mkcli image download TASK_ID --wait --output boat.jpeg
+python3 -m reelkit image query TASK_ID    # image tasks need the image path
+python3 -m reelkit image wait TASK_ID --interval 5 --wait-timeout 1800
+python3 -m reelkit image download TASK_ID --wait --output boat.jpeg
 ```
 
 Prompt 1–2000 chars. `size` default `2560x1440`; total pixels
@@ -138,12 +138,12 @@ quota are reported as errors; the tool never retries.
 ## KIE GPT Image 2 / 2.5
 
 ```bash
-python3 -m mkcli kie models
-python3 -m mkcli kie schema gpt-image-2-text-to-image
-python3 -m mkcli kie balance
-python3 -m mkcli kie create --prompt '电影感城市夜景' \
+python3 -m reelkit kie models
+python3 -m reelkit kie schema gpt-image-2-text-to-image
+python3 -m reelkit kie balance
+python3 -m reelkit kie create --prompt '电影感城市夜景' \
   --resolution 2K --ratio 16:9 --output city.png
-python3 -m mkcli kie create --model gpt-image-2-5-flare-image-to-image \
+python3 -m reelkit kie create --model gpt-image-2-5-flare-image-to-image \
   --prompt '保留商品主体，设计海报' --image https://example.com/p.png \
   --resolution 1K --ratio 9:8 --dry-run
 ```
@@ -163,10 +163,10 @@ python3 -m mkcli kie create --model gpt-image-2-5-flare-image-to-image \
 ## Lifecycle, recovery, inspection
 
 ```bash
-python3 -m mkcli query TASK_ID
-python3 -m mkcli wait TASK_ID --interval 5 --wait-timeout 1800
-python3 -m mkcli download TASK_ID --wait --output outputs/result.mp4
-python3 -m mkcli balance
+python3 -m reelkit query TASK_ID
+python3 -m reelkit wait TASK_ID --interval 5 --wait-timeout 1800
+python3 -m reelkit download TASK_ID --wait --output outputs/result.mp4
+python3 -m reelkit balance
 ```
 
 Query covers the last 7 days only; media URLs expire, so download promptly.
@@ -185,4 +185,4 @@ No local uploads, voice synthesis, timeline assembly, or hard budget cap. Do
 not merge Metaso credits with KIE credits. The Pi/agent-kit `media_*` workflow
 (`agent-kit/`) is a separate host integration; use the CLI here unless those
 tools are actually present. Browser-driven metaso.cn studio work belongs to the
-`mk-opencli` skill, not this one.
+`metaso-h3-opencli` skill, not this one.

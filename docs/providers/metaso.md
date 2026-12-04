@@ -9,18 +9,18 @@
 ## 视频生成
 
 ```bash
-mk create --prompt '一只橘猫在雨夜街道行走' --dry-run
+reelkit create --prompt '一只橘猫在雨夜街道行走' --dry-run
 
-mk create --prompt '一只橘猫在雨夜街道行走' \
+reelkit create --prompt '一只橘猫在雨夜街道行走' \
   --resolution 768P --duration 5 --ratio 16:9 --context-ir off
 
-mk create --prompt '镜头缓慢推进，人物微笑' \
+reelkit create --prompt '镜头缓慢推进，人物微笑' \
   --first-frame https://example.com/first.jpg \
   --last-frame https://example.com/last.jpg \
   --image https://example.com/character.jpg \
   --resolution 2K --duration 8 --output result.mp4
 
-mk create --prompt '角色的音色参考音频1，动作参考视频1' \
+reelkit create --prompt '角色的音色参考音频1，动作参考视频1' \
   --image https://example.com/character.jpg \
   --video https://example.com/reference.mp4 \
   --audio https://example.com/voice.mp3 --ratio 9:16
@@ -41,7 +41,7 @@ mk create --prompt '角色的音色参考音频1，动作参考视频1' \
 ## Context IR 提示词优化
 
 ```bash
-mk optimize --prompt '太空舰队跃迁，女舰长独自留在舰桥' --wait
+reelkit optimize --prompt '太空舰队跃迁，女舰长独自留在舰桥' --wait
 ```
 
 支持与 `create` 相同的提示词和素材选项。结果位于 `task.content.prompt`。
@@ -50,13 +50,13 @@ mk optimize --prompt '太空舰队跃迁，女舰长独自留在舰桥' --wait
 ## Seedance 视频模型
 
 ```bash
-mk create --model seedance-2.0-mini \
+reelkit create --model seedance-2.0-mini \
   --prompt '纸船在湖面上漂浮' --resolution 720p --duration 8 --dry-run
 
-mk create --model seedance-2.0 \
+reelkit create --model seedance-2.0 \
   --prompt '纸船在湖面上漂浮' --resolution 4k --duration 8 --output boat.mp4
 
-mk create --model seedance-2.5 \
+reelkit create --model seedance-2.5 \
   --prompt '参考图片1中的纸船和视频1的水面运动' \
   --image https://example.com/boat.png --video https://example.com/water.mp4 \
   --resolution 1080p --duration 20 --dry-run
@@ -82,22 +82,22 @@ Seedance 默认 480p、4 秒、16:9。它不支持 Context IR、再生成或 H3 
 依据[生图 API 文档](https://metaso.cn/minimax-h3/image-api-guide)：
 
 ```bash
-mk image create --prompt '日落湖面上的纸船，水彩插画' \
+reelkit image create --prompt '日落湖面上的纸船，水彩插画' \
   --size 2560x1440 --output-format webp --output-compression 95 --dry-run
 
-mk image create \
+reelkit image create \
   --prompt '保留 <Picture 1> 的纸船形状，将背景改成日落湖面' \
   --image https://example.com/boat.png --no-enhance-prompt \
   --output-format png --output boat.png
 
-mk image create --json examples/image-edit.json --dry-run
+reelkit image create --json examples/image-edit.json --dry-run
 
-mk image create --prompt '湖面上的纸船' \
+reelkit image create --prompt '湖面上的纸船' \
   --idempotency-key 54dd2d8e-81df-40cb-beb4-e7472fe00d95
 
-mk image query TASK_ID
-mk image wait TASK_ID --interval 5 --wait-timeout 1800
-mk image download TASK_ID --wait --output boat.jpeg
+reelkit image query TASK_ID
+reelkit image wait TASK_ID --interval 5 --wait-timeout 1800
+reelkit image download TASK_ID --wait --output boat.jpeg
 ```
 
 - 提示词 1–2000 字符，支持 `--prompt-file`（UTF-8）与 `--json`。
@@ -122,9 +122,9 @@ mk image download TASK_ID --wait --output boat.jpeg
 ## 视频再生成
 
 ```bash
-mk regenerate --source-task-id 424010985738629 --output upscale.mp4
+reelkit regenerate --source-task-id 424010985738629 --output upscale.mp4
 
-mk regenerate --prompt '原始生成提示词' \
+reelkit regenerate --prompt '原始生成提示词' \
   --base-video https://example.com/original-h3-768p.mp4 \
   --first-frame https://example.com/original-first.jpg --wait
 ```

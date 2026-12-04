@@ -10,8 +10,8 @@ body:
     id: version
     attributes:
       label: 版本
-      description: "`mk --version` 的输出"
-      placeholder: "mk 0.1.0"
+      description: "`reelkit --version` 的输出"
+      placeholder: "reelkit 0.1.0"
     validations:
       required: true
   - type: input

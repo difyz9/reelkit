@@ -10,9 +10,9 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from mkcli import CLIError, main, make_parser
-from mkcli.api.kie import KieClient
-from mkcli.domain.kie import (
+from reelkit import CLIError, main, make_parser
+from reelkit.api.kie import KieClient
+from reelkit.domain.kie import (
     KIE_25_RATIOS,
     KIE_CREATE_PATH,
     KIE_IMAGE_25_MODELS,
@@ -250,7 +250,7 @@ class KieTests(unittest.TestCase):
                 }
             )
         ]
-        with tempfile.TemporaryDirectory() as folder, patch("mkcli.api.kie.time.sleep"):
+        with tempfile.TemporaryDirectory() as folder, patch("reelkit.api.kie.time.sleep"):
             output = Path(folder) / "sound.mp3"
             code, stdout, error = self.cli(
                 [
@@ -446,7 +446,7 @@ class KieTests(unittest.TestCase):
             )
             with self.subTest(model=model), tempfile.TemporaryDirectory() as folder:
                 output = Path(folder) / "result.png"
-                with patch("mkcli.api.kie.time.sleep"):
+                with patch("reelkit.api.kie.time.sleep"):
                     code, stdout, error = self.cli(
                         [
                             "create",
@@ -487,13 +487,13 @@ class KieTests(unittest.TestCase):
             self.catalog, self.schema_response = catalog, schema
             self.calls.clear()
             self.client.last_discovery = None
-            with patch("mkcli.api.kie.time.sleep"), self.assertRaises(CLIError):
+            with patch("reelkit.api.kie.time.sleep"), self.assertRaises(CLIError):
                 self.client.create(payload)
             self.assertFalse(any(call[0] == "POST" for call in self.calls))
 
     def test_create_checks_catalog_schema_and_credits_before_post(self):
         with (
-            patch("mkcli.api.kie.time.sleep") as sleep,
+            patch("reelkit.api.kie.time.sleep") as sleep,
             contextlib.redirect_stderr(io.StringIO()),
         ):
             result = self.client.create(self.payload())
@@ -527,7 +527,7 @@ class KieTests(unittest.TestCase):
                 self.catalog, self.schema_response = catalog, response
                 self.calls.clear()
                 self.client.last_discovery = None
-                with patch("mkcli.api.kie.time.sleep"), self.assertRaises(CLIError):
+                with patch("reelkit.api.kie.time.sleep"), self.assertRaises(CLIError):
                     self.client.create(self.payload())
                 self.assertFalse(any(call[0] == "POST" for call in self.calls))
 
@@ -548,7 +548,7 @@ class KieTests(unittest.TestCase):
         self.raw_response = None
         self.creation = envelope({"recordId": "only-record-id"})
         with (
-            patch("mkcli.api.kie.time.sleep"),
+            patch("reelkit.api.kie.time.sleep"),
             contextlib.redirect_stderr(io.StringIO()),
             self.assertRaisesRegex(CLIError, "taskId"),
         ):
@@ -561,7 +561,7 @@ class KieTests(unittest.TestCase):
                 self.calls.clear()
                 self.client.last_discovery = None
                 with (
-                    patch("mkcli.api.kie.time.sleep"),
+                    patch("reelkit.api.kie.time.sleep"),
                     contextlib.redirect_stderr(io.StringIO()),
                     self.assertRaises(CLIError),
                 ):
@@ -585,7 +585,7 @@ class KieTests(unittest.TestCase):
 
     def test_wait_caps_http_timeout_and_deadline(self):
         with (
-            patch("mkcli.api.kie.time.monotonic", side_effect=[0, 0.1, 0.4]),
+            patch("reelkit.api.kie.time.monotonic", side_effect=[0, 0.1, 0.4]),
             patch.object(
                 self.client, "query", return_value=envelope({"state": "success"})
             ) as query,
@@ -593,7 +593,7 @@ class KieTests(unittest.TestCase):
             self.assertEqual(self.client.wait("id", wait_timeout=1)["data"]["state"], "success")
         query.assert_called_once_with("id", timeout=0.9)
         with (
-            patch("mkcli.api.kie.time.monotonic", side_effect=[0, 0.1, 1]),
+            patch("reelkit.api.kie.time.monotonic", side_effect=[0, 0.1, 1]),
             patch.object(self.client, "query", return_value=envelope({"state": "success"})),
             self.assertRaisesRegex(CLIError, "Timed out"),
         ):
@@ -644,7 +644,7 @@ class KieTests(unittest.TestCase):
         self.task_states = [
             envelope({"state": "success", "response": {"resultUrls": [self.url + "/media"]}})
         ]
-        with tempfile.TemporaryDirectory() as folder, patch("mkcli.api.kie.time.sleep"):
+        with tempfile.TemporaryDirectory() as folder, patch("reelkit.api.kie.time.sleep"):
             output = str(Path(folder) / "result.png")
             code, stdout, error = self.cli(
                 ["create", "--prompt", "cat", "--api-key", "test", "--output", output]

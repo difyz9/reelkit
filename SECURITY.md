@@ -14,7 +14,7 @@
 
 - CLI 只从 `METASO_API_KEY` / `KIE_API_KEY` 环境变量或 `--api-key` 读取凭证；
   不会读取 `.env`，也不会把凭证写入磁盘。
-- `mk-agent` 会读取项目根目录 `.env` 中**具名**的
+- `reelkit-agent` 会读取项目根目录 `.env` 中**具名**的
   `METASO_API_KEY`、`KIE_API_KEY`，只接受单个字面量，不执行 dotenv 表达式。
 - 错误输出会把已知凭证替换为 `[REDACTED]`；agent 请求中包含字段名类似
   `apiKey`、`token`、`password` 的内容会直接拒绝。

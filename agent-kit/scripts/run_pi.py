@@ -20,7 +20,7 @@ os.execvp(
         "-e",
         str(kit / "hosts" / "pi" / "extension.ts"),
         "--append-system-prompt",
-        str(kit / "skills" / "mk-agent" / "SKILL.md"),
+        str(kit / "skills" / "reelkit-agent" / "SKILL.md"),
         *sys.argv[1:],
     ],
 )

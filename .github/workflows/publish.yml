@@ -12,7 +12,7 @@
 #   1. PyPI → My projects → Publishing → Add publisher
 #      · Publisher: GitHub Actions
 #      · Repository owner: OWNER
-#      · Repository name: mk-cli
+#      · Repository name: reelkit
 #      · Workflow filename: publish.yml
 #      · Environment name: pypi
 #   2. Same on TestPyPI with environment name testpypi (optional).
@@ -47,7 +47,7 @@ jobs:
           import pathlib
           import re
 
-          text = pathlib.Path("src/mkcli/_version.py").read_text(encoding="utf-8")
+          text = pathlib.Path("src/reelkit/_version.py").read_text(encoding="utf-8")
           print(re.search(r'__version__\s*=\s*"([^"]+)"', text).group(1))
           PY
           )
@@ -78,7 +78,7 @@ jobs:
       id-token: write
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/mk-cli/
+      url: https://test.pypi.org/project/reelkit/
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -99,7 +99,7 @@ jobs:
       id-token: write
     environment:
       name: pypi
-      url: https://pypi.org/project/mk-cli/
+      url: https://pypi.org/project/reelkit/
     steps:
       - uses: actions/download-artifact@v4
         with:

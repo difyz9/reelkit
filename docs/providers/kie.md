@@ -1,6 +1,6 @@
 # KIE 供应商
 
-KIE 通过 `mk kie …` 接入，使用独立服务 `https://api.kie.ai` 与
+KIE 通过 `reelkit kie …` 接入，使用独立服务 `https://api.kie.ai` 与
 `KIE_API_KEY`，永远不会读取 `METASO_API_KEY`。公共选项（`--api-key`、
 `--base-url`、`--timeout`）放在**末级命令之后**。
 
@@ -8,26 +8,26 @@ KIE 通过 `mk kie …` 接入，使用独立服务 `https://api.kie.ai` 与
 
 ```bash
 # 离线检查：不需要 Key，不发网络请求
-mk kie create --prompt '一只戴墨镜的橘猫' --dry-run
-mk kie create --json examples/kie-image-edit.json --dry-run
+reelkit kie create --prompt '一只戴墨镜的橘猫' --dry-run
+reelkit kie create --json examples/kie-image-edit.json --dry-run
 
 export KIE_API_KEY='你的 KIE API Key'
-mk kie models
-mk kie schema gpt-image-2-text-to-image
-mk kie balance
+reelkit kie models
+reelkit kie schema gpt-image-2-text-to-image
+reelkit kie balance
 
 # 确认费用后提交、等待并下载（会收费）
-mk kie create --prompt '电影感城市夜景' \
+reelkit kie create --prompt '电影感城市夜景' \
   --resolution 2K --ratio 16:9 --output city.png
 
 # --image 可重复，自动选用 image-to-image 模型；素材必须是公开 URL
-mk kie create --prompt '保留人物，把背景改成雪山' \
+reelkit kie create --prompt '保留人物，把背景改成雪山' \
   --image https://example.com/person.png --resolution 1K \
   --background transparent --output edited.png
 
-mk kie query TASK_ID
-mk kie wait TASK_ID --interval 3 --wait-timeout 300
-mk kie download TASK_ID --wait --output image.png
+reelkit kie query TASK_ID
+reelkit kie wait TASK_ID --interval 3 --wait-timeout 300
+reelkit kie download TASK_ID --wait --output image.png
 ```
 
 模型标识为 `gpt-image-2-text-to-image`、`gpt-image-2-image-to-image`，
@@ -60,16 +60,16 @@ GPT Image 2 的 `2K` 不支持 `5:4`、`4:5`、`3:1`、`1:3`、`9:21`；
 | Sunburst | `gpt-image-2-5-sunburst-text-to-image` | `gpt-image-2-5-sunburst-image-to-image` |
 
 ```bash
-mk kie create --model gpt-image-2-5-flare-text-to-image \
+reelkit kie create --model gpt-image-2-5-flare-text-to-image \
   --prompt '电影风格城市海报' --resolution 4K --ratio 21:9 --dry-run
 
-mk kie create --model gpt-image-2-5-sunburst-image-to-image \
+reelkit kie create --model gpt-image-2-5-sunburst-image-to-image \
   --prompt '保留商品主体，设计高级电商海报' \
   --image https://example.com/product.png --resolution 1K --ratio 9:8 --dry-run
 
-mk kie create --json examples/kie-image-25-edit.json --dry-run
-mk kie schema gpt-image-2-5-flare-image-to-image
-mk kie models --query gpt-image-2-5
+reelkit kie create --json examples/kie-image-25-edit.json --dry-run
+reelkit kie schema gpt-image-2-5-flare-image-to-image
+reelkit kie models --query gpt-image-2-5
 ```
 
 2.5 **不会自动升级默认型号**：必须用 `--model` 或完整 JSON 显式选择。
@@ -89,15 +89,15 @@ mk kie models --query gpt-image-2-5
 适合音效、氛围与循环背景音频，不是完整歌曲生成。
 
 ```bash
-mk kie sounds --prompt 'Warm ambient synth loop' \
+reelkit kie sounds --prompt 'Warm ambient synth loop' \
   --sound-model V6 --loop --tempo 100 --key Am --dry-run
 
-mk kie models --query ai-music-api/sounds
-mk kie schema ai-music-api/sounds
-mk kie balance
-mk kie sounds --prompt 'Warm ambient synth loop' \
+reelkit kie models --query ai-music-api/sounds
+reelkit kie schema ai-music-api/sounds
+reelkit kie balance
+reelkit kie sounds --prompt 'Warm ambient synth loop' \
   --loop --output sound.mp3 --wait-timeout 900
-mk kie download TASK_ID --wait --output second.mp3 --result-index 1
+reelkit kie download TASK_ID --wait --output second.mp3 --result-index 1
 ```
 
 - `--prompt-file` 可替代 `--prompt`，提示词最多 500 字符。
@@ -138,7 +138,7 @@ CDN 下载不携带 Key、不覆盖文件。媒体保存 14 天，任务记录�
 
 ```python
 import os
-from mkcli import KieClient
+from reelkit import KieClient
 
 client = KieClient(os.environ["KIE_API_KEY"])
 created = client.create(

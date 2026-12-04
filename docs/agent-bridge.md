@@ -1,11 +1,11 @@
-# Agent 桥接协议（`mk-agent`）
+# Agent 桥接协议（`reelkit-agent`）
 
 面向 agent 宿主的稳定契约：**一次调用 = 一个输入 JSON = 一个输出 JSON**，
-不提供任意 shell 执行，也不解析自然语言。实现见 `src/mkcli/agent/`。
+不提供任意 shell 执行，也不解析自然语言。实现见 `src/reelkit/agent/`。
 
 ```bash
-echo '{"operation":"doctor"}' | mk-agent --root /path/to/project
-# 未安装时：PYTHONPATH=src python3 -m mkcli.agent --root .
+echo '{"operation":"doctor"}' | reelkit-agent --root /path/to/project
+# 未安装时：PYTHONPATH=src python3 -m reelkit.agent --root .
 ```
 
 - `--root` 默认为当前目录；请求体上限 256 KiB。

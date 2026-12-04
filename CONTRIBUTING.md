@@ -27,10 +27,10 @@ python3 -m venv .venv
 
 | 目录 | 职责 | 禁止 |
 | --- | --- | --- |
-| `src/mkcli/cli/` | 参数解析、命令编排、JSON 输出、退出码 | 直接发 HTTP、写业务校验规则 |
-| `src/mkcli/api/` | HTTP 传输、轮询、下载、响应信封检查 | 读取 argparse、打印命令帮助 |
-| `src/mkcli/domain/` | 请求体构建、参数与任务状态校验、分镜编译 | 网络 I/O、CLI 输出 |
-| `src/mkcli/agent/` | agent 宿主 JSON 协议、请求账本、审批门 | 任意命令执行、读取未声明字段 |
+| `src/reelkit/cli/` | 参数解析、命令编排、JSON 输出、退出码 | 直接发 HTTP、写业务校验规则 |
+| `src/reelkit/api/` | HTTP 传输、轮询、下载、响应信封检查 | 读取 argparse、打印命令帮助 |
+| `src/reelkit/domain/` | 请求体构建、参数与任务状态校验、分镜编译 | 网络 I/O、CLI 输出 |
+| `src/reelkit/agent/` | agent 宿主 JSON 协议、请求账本、审批门 | 任意命令执行、读取未声明字段 |
 
 - 新增供应商或模型时，先改 `domain/` 的校验规则，再改 `api/` 客户端，
   最后才加 `cli/` 命令；三层各自有测试。
@@ -44,7 +44,7 @@ python3 -m venv .venv
   `add seedance-2.5 duration bounds`、`fix kie result index bounds`。
 - 变更面向用户的命令、参数、输出字段或错误码时，同步更新
   `docs/cli.md`、`docs/providers/*.md` 与 `CHANGELOG.md`。
-- 删除或重命名公开导出（`mkcli.__all__`）需要单独说明理由。
+- 删除或重命名公开导出（`reelkit.__all__`）需要单独说明理由。
 
 ## 文档
 
@@ -55,7 +55,7 @@ python3 -m venv .venv
 ## 发布前检查
 
 1. `python -m pytest`、`ruff check .`、`ruff format --check .` 全部通过。
-2. `CHANGELOG.md` 补齐版本与日期，`src/mkcli/_version.py` 同步版本号
+2. `CHANGELOG.md` 补齐版本与日期，`src/reelkit/_version.py` 同步版本号
    （唯一来源，`pyproject.toml` 从中读取）。
 3. `python -m build` 产物包含 `LICENSE`、`NOTICE`；`agent-kit/` 不被打进 wheel。
 4. 完整流程（Tag 触发发布、Trusted Publishing、占位符清理）见

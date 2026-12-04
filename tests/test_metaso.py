@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-import mkcli as h3
+import reelkit as h3
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = SOURCE_ROOT / "src"
@@ -543,7 +543,7 @@ class APITests(unittest.TestCase):
 
     def test_wait_deadline_caps_query_timeout(self):
         with (
-            patch("mkcli.api.client.time.monotonic", side_effect=[0, 0, 2]),
+            patch("reelkit.api.client.time.monotonic", side_effect=[0, 0, 2]),
             patch.object(
                 self.client, "query", return_value={"task": {"status": "running"}}
             ) as query,
@@ -627,7 +627,7 @@ class EntryPointTests(unittest.TestCase):
             [
                 sys.executable,
                 "-m",
-                "mkcli",
+                "reelkit",
                 "create",
                 "--prompt",
                 "cat",
@@ -649,7 +649,7 @@ class EntryPointTests(unittest.TestCase):
             [
                 sys.executable,
                 "-m",
-                "mkcli",
+                "reelkit",
                 "create",
                 "--prompt",
                 "cat",

@@ -6,7 +6,7 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const python = process.env.MK_AGENT_PYTHON || "python3";
+const python = process.env.REELKIT_AGENT_PYTHON || "python3";
 const pythonPath = [join(root, "src"), process.env.PYTHONPATH].filter(Boolean).join(delimiter);
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -16,7 +16,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 function invoke(request: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
   if (signal?.aborted) return Promise.reject(new Error("Operation aborted"));
   return new Promise((resolve, reject) => {
-    const child = spawn(python, ["-m", "mkcli.agent", "--root", root], {
+    const child = spawn(python, ["-m", "reelkit.agent", "--root", root], {
       cwd: root,
       env: { ...process.env, PYTHONPATH: pythonPath },
       shell: false,

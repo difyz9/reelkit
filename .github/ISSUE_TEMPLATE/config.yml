@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: 安全问题
-    url: https://github.com/OWNER/mk-cli/security/advisories/new
+    url: https://github.com/OWNER/reelkit/security/advisories/new
     about: 请勿用公开 issue 报告漏洞、真实 Key 或计费异常
   - name: 使用文档
-    url: https://github.com/OWNER/mk-cli/tree/main/docs
+    url: https://github.com/OWNER/reelkit/tree/main/docs
     about: 命令参考、供应商参数、分镜格式与 agent 协议

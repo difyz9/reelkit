@@ -51,7 +51,7 @@ Regenerate these files with:
 
 Adaptation Notice
 The upstream SuperTale CE / DramaClaw notice above is preserved verbatim.
-This mk-agent-kit adapts the Agent Kit directory layout and
+This reelkit-agent-kit adapts the Agent Kit directory layout and
 installation pattern to this project's Python media APIs and Pi Coding Agent.
 The Pi extension, stdin JSON bridge and local request ledger are new adapters.
 The original DramaClaw service, canvas, MCP implementation and its listed

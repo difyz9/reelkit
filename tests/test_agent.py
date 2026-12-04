@@ -13,10 +13,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from mkcli.agent.__main__ import main
-from mkcli.agent.bridge import Bridge
-from mkcli.agent.credentials import load_credentials, redact
-from mkcli.errors import CLIError
+from reelkit.agent.__main__ import main
+from reelkit.agent.bridge import Bridge
+from reelkit.agent.credentials import load_credentials, redact
+from reelkit.errors import CLIError
 
 ROOT = Path(__file__).resolve().parents[1]
 SUBPROCESS_ENV = {
@@ -187,7 +187,7 @@ class AgentTests(unittest.TestCase):
                 "payload": {"KIE_API_KEY": "fake-secret"},
             },
         ]
-        with patch("mkcli.agent.bridge.load_credentials") as credentials:
+        with patch("reelkit.agent.bridge.load_credentials") as credentials:
             for args in cases:
                 with self.subTest(args=args), self.assertRaises(CLIError):
                     self.bridge.dispatch(args)
@@ -254,8 +254,8 @@ class AgentTests(unittest.TestCase):
         (self.root / "outputs/media.mp4").write_bytes(data)
         report = {"format": {"duration": "5.000"}, "streams": [{"width": 768, "height": 1024}]}
         with (
-            patch("mkcli.agent.bridge.shutil.which", return_value="/usr/bin/ffprobe"),
-            patch("mkcli.agent.bridge.subprocess.run") as run,
+            patch("reelkit.agent.bridge.shutil.which", return_value="/usr/bin/ffprobe"),
+            patch("reelkit.agent.bridge.subprocess.run") as run,
         ):
             run.return_value = subprocess.CompletedProcess([], 0, json.dumps(report), "")
             result = self.bridge.inspect({"path": "outputs/media.mp4"})
@@ -285,7 +285,7 @@ class AgentTests(unittest.TestCase):
     def test_protocol_has_single_envelope_exit_status_and_redacted_errors(self):
         for args, success in (({"operation": "doctor"}, True), ({"operation": []}, False)):
             result = subprocess.run(
-                [sys.executable, "-m", "mkcli.agent", "--root", str(self.root)],
+                [sys.executable, "-m", "reelkit.agent", "--root", str(self.root)],
                 cwd=ROOT,
                 env=SUBPROCESS_ENV,
                 input=json.dumps(args),
@@ -299,7 +299,9 @@ class AgentTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"KIE_API_KEY": "fake-test-token"}),
             patch("sys.stdin", io.StringIO('{"operation":"balance","provider":"kie"}')),
-            patch("mkcli.agent.__main__.Bridge.dispatch", side_effect=CLIError("fake-test-token")),
+            patch(
+                "reelkit.agent.__main__.Bridge.dispatch", side_effect=CLIError("fake-test-token")
+            ),
             contextlib.redirect_stdout(stdout),
             contextlib.redirect_stderr(stderr),
         ):
