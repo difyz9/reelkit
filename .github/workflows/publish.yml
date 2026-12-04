@@ -1,9 +1,13 @@
 # Publish — triggered by pushing a version tag (e.g. v0.1.1), or manually.
 #
-# Flow:
+# Flow (tag push, or "Run workflow" with mode=publish):
 #   release-build ──┬─► testpypi-publish (optional smoke, never blocks)
-#                   └─► pypi-publish     (production, trusted publishing)
+#                   └─► pypi-publish     (trusted publishing or token)
 #                        └─► github-release
+#
+# Flow ("Run workflow" with mode=check): verifies the trusted publisher only.
+# It runs inside THIS workflow on purpose — PyPI matches the workflow file
+# name, so a check in a separate workflow could never match.
 #
 # ⚠️  PyPI limits new project creation to 4 names per 24 hours. If the first
 #     publish returns 429, wait and re-run the failed job (or re-push the tag).
@@ -23,7 +27,7 @@
 #      (and TESTPYPI_API_TOKEN for the optional TestPyPI job)
 #
 # Verify either path without publishing a version:
-#   gh workflow run pypi-doctor.yml
+#   gh workflow run publish.yml -f mode=check
 name: Publish to PyPI
 
 on:
@@ -31,13 +35,54 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "publish = build and upload; check = verify the publisher only"
+        type: choice
+        options: [publish, check]
+        default: publish
 
 permissions:
   contents: read
 
 jobs:
+  # ── Check mode (workflow_dispatch only) ────────────────────────────────────
+  check-pypi:
+    name: Check PyPI publisher
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exchange an OIDC token for a PyPI upload token
+        run: |
+          python3 .github/scripts/check_publisher.py \
+            pypi https://pypi.org/_/oidc/mint-token pypi
+
+  check-testpypi:
+    name: Check TestPyPI publisher
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exchange an OIDC token for a TestPyPI upload token
+        run: |
+          python3 .github/scripts/check_publisher.py \
+            testpypi https://test.pypi.org/_/oidc/mint-token testpypi
+
+  # ── Publish mode ───────────────────────────────────────────────────────────
   release-build:
     name: Build distributions
+    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'publish'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,6 +123,7 @@ jobs:
   testpypi-publish:
     name: Publish → TestPyPI (optional)
     needs: release-build
+    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'publish'
     runs-on: ubuntu-latest
     continue-on-error: true
     permissions:
@@ -111,6 +157,7 @@ jobs:
   pypi-publish:
     name: Publish → PyPI
     needs: release-build
+    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'publish'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -155,7 +202,7 @@ jobs:
     name: Create GitHub Release
     needs: pypi-publish
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name != 'workflow_dispatch' || inputs.mode == 'publish')
     permissions:
       contents: write
     steps:
