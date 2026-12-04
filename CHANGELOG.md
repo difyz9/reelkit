@@ -5,6 +5,33 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+文档与发布链路的维护版本；命令行行为与 0.1.0 完全一致。
+
+### Added
+
+- `docs/for-agents.md`：给 agent 的安装、机器契约、安全协议、失败处置与子进程协议说明。
+- `.github/scripts/check_publisher.py`：用本次运行的真实 claims 换取 PyPI OIDC token，
+  可在不发版的前提下验证发布凭据。
+- `publish.yml` 新增 `workflow_dispatch` 输入 `mode`：`publish` 正常发布，
+  `check` 只验证发布者、不构建不上传。
+
+### Changed
+
+- 发布工作流支持 `PYPI_API_TOKEN` secret 作为 Trusted Publishing 的回退，
+  有 secret 走 Token，没有则走 OIDC，无需改代码。
+- 上传步骤启用 `skip-existing`，重复推送同一 tag 变为幂等操作。
+- TestPyPI 作业改为 opt-in（`ENABLE_TESTPYPI` 仓库变量），
+  不再让每次发版都出现一个失败的可选作业。
+- 上传失败诊断区分 `invalid-publisher` 与 HTTP 429，并打印期望的 claims。
+- README 增加 CI / PyPI / Python / License 徽章；文档拆分为 CLI、供应商、
+  分镜、架构、agent 协议与发布指南。
+
+### Fixed
+
+- `mode=check` 在已配置 API token 时，不再因 OIDC 未匹配而误报失败。
+
 ## [0.1.0] - 2026-12-04
 
 首个公开版本，将原先的本地脚本整理为可发布的 CLI 与库。
