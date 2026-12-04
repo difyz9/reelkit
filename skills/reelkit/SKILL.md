@@ -11,6 +11,7 @@ drive it through `bash`.
 
 Install with `pipx install reelkit` (or `pip install reelkit`); this file
 also works from a source checkout with `PYTHONPATH=src python3 -m reelkit`.
+Copy-paste install prompt: `docs/agent-quickstart.md`.
 The full install, contract and safety guide is `docs/for-agents.md`.
 
 ## Ground rules

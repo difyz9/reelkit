@@ -1,5 +1,8 @@
 # 给 Agent 的安装与使用说明
 
+想直接交给 agent：把 [agent-quickstart.md](agent-quickstart.md) 里的整段复制过去即可。
+本文件是同一套内容的完整版，适合需要细节时阅读。
+
 这份文档面向**不读源码、只通过 shell 或 JSON 子进程驱动本工具**的 agent。
 可执行部分全部基于已发布到 PyPI 的 `reelkit`（当前 `0.1.0`）。
 仓库内的 `skills/reelkit/SKILL.md` 是本文件的精简版 Skill 定义，

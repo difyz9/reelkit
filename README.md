@@ -87,7 +87,8 @@ reelkit create --spec examples/scene.json --dry-run
 | [docs/storyboard.md](docs/storyboard.md) | `--spec` 结构化分镜格式与编译规则 |
 | [docs/architecture.md](docs/architecture.md) | 分层架构、目录结构、生命周期不变量 |
 | [docs/agent-bridge.md](docs/agent-bridge.md) | agent 子进程协议与请求账本 |
-| [docs/for-agents.md](docs/for-agents.md) | 给 agent 的安装、使用与安全协议 |
+| [docs/agent-quickstart.md](docs/agent-quickstart.md) | **可直接复制给 agent** 的安装/使用/护栏段落 |
+| [docs/for-agents.md](docs/for-agents.md) | 给 agent 的完整参考（契约、失败处置、协议） |
 | [docs/RELEASING.md](docs/RELEASING.md) | 版本号、Tag、PyPI 发布与故障排查 |
 | [agent-kit/README.md](agent-kit/README.md) | Pi 宿主集成（12 个 `media_*` 工具、审批门） |
 | [skills/reelkit/SKILL.md](skills/reelkit/SKILL.md) | 让 agent 通过 bash 驱动 CLI 的 Skill |
@@ -95,7 +96,10 @@ reelkit create --spec examples/scene.json --dry-run
 
 ## Agent 集成
 
-两种方式，互不依赖：
+想最快接上：把 [docs/agent-quickstart.md](docs/agent-quickstart.md) 里的那一段
+整段复制给 agent，它就具备安装、调用与安全护栏。
+
+其余两种方式，互不依赖：
 
 1. **Skill（推荐）**：把 [skills/reelkit](skills/reelkit) 暴露到 agent 的 skill 目录，
    agent 直接用 bash 调用本 CLI。项目内可建立链接：
