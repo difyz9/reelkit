@@ -9,11 +9,9 @@ Thin local CLI over the Metaso `/api/minimax/v2` API plus KIE's image API.
 Python 3.10+, standard library only. No host-specific tools are required:
 drive it through `bash`.
 
-Commands below assume cwd is the project root (the directory containing
-`pyproject.toml` and `src/reelkit/`; this file lives in `skills/reelkit/`,
-so the root is two levels up). Without installing, run
-`PYTHONPATH=src python3 -m reelkit …` from the root; or install once with
-`python3 -m venv .venv && .venv/bin/pip install -e .` and call `reelkit`.
+Install with `pipx install reelkit` (or `pip install reelkit`); this file
+also works from a source checkout with `PYTHONPATH=src python3 -m reelkit`.
+The full install, contract and safety guide is `docs/for-agents.md`.
 
 ## Ground rules
 

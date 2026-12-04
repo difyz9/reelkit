@@ -27,6 +27,33 @@ git push origin v0.2.0
 → `testpypi-publish`（可选，失败不阻塞）→ `pypi-publish`
 → `github-release`。
 
+### 发布凭据（一次性配置，二选一）
+
+`pypi-publish` 支持两种凭据；仓库里有哪个就用哪个，都不需要改代码：
+
+| 方式 | 配置 | 之后每次发版 |
+| --- | --- | --- |
+| **Trusted Publisher**（推荐） | PyPI 项目页 → Settings → Publishing → 添加 GitHub Actions publisher（见下方字段表） | 只推 tag，OIDC 免密 |
+| **API Token secret** | `gh secret set PYPI_API_TOKEN --body 'pypi-...'`（建议为 `reelkit` 单项目 token） | 只推 tag，工作流用 secret 上传 |
+
+工作流判断规则：`secrets.PYPI_API_TOKEN` 存在时走 Token，否则走 OIDC。
+两个都不通时会明确报 `invalid-publisher`，并在日志里打印期望的 claims。
+
+**验证配置是否生效**（不需要发版本、不会上传任何东西）：
+
+```bash
+gh workflow run pypi-doctor.yml
+gh run list --workflow pypi-doctor.yml --limit 1
+gh run view --workflow pypi-doctor.yml --log
+```
+
+`pypi-doctor` 用与真实发布**完全相同**的 claims 去 PyPI 换 token：
+`trusted publisher OK` 表示之后 `git push origin v0.2.0` 会直接发布成功；
+失败则打印本次 claims 与期望字段的差异，改完在 Actions 页面重跑即可。
+
+发布已上传过的版本不会报错：两个发布步骤都带 `skip-existing: true`，
+重复推送同一个 tag 是幂等的（不会覆盖、也不会失败）。
+
 ## 方式 B — 用 PR 标签自动打 Tag
 
 给合并到 `main` 的 PR 加 `release: patch` / `release: minor` / `release: major`
@@ -112,21 +139,25 @@ environment: pypi
 
 ## PyPI Trusted Publishing 配置
 
-无需 API Token 或 Secrets，认证由 GitHub OIDC 完成：
+`reelkit` 0.1.0 已经由 Token 上传发布，所以现在要在**项目级**添加发布者
+（账户级的 “pending publisher” 只在项目不存在时使用）：
 
-1. PyPI → 你的项目 → **Publishing** → 添加 **Trusted Publisher**：
+1. 打开 https://pypi.org/manage/project/reelkit/settings/publishing/ →
+   **Add a new publisher** → GitHub Actions：
 
    | 字段 | 值 |
    | --- | --- |
-   | Publisher | GitHub Actions |
-   | Repository owner | `difyz9` |
+   | Owner | `difyz9` |
    | Repository name | `reelkit` |
-   | Workflow filename | `publish.yml` |
+   | Workflow filename | `publish.yml`（只写文件名，不带路径） |
    | Environment name | `pypi` |
 
 2. GitHub → **Settings → Environments** → 创建 `pypi`（建议加 Required reviewers，
-   防止误发布），可选创建 `testpypi`。
-3. TestPyPI 单独再配一次，环境名用 `testpypi`。
+   防止误发布），可选创建 `testpypi`。工作流的 job 声明了同名 environment，
+   名称必须完全一致。
+3. TestPyPI 在 https://test.pypi.org/manage/project/reelkit/settings/publishing/
+   重复一次，Environment name 填 `testpypi`。
+4. 配好后跑一次 `gh workflow run pypi-doctor.yml` 确认（见「发布凭据」一节）。
 
 ## 仓库信息
 

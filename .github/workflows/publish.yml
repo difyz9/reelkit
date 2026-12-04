@@ -8,16 +8,22 @@
 # ⚠️  PyPI limits new project creation to 4 names per 24 hours. If the first
 #     publish returns 429, wait and re-run the failed job (or re-push the tag).
 #
-# Setup checklist:
-#   1. PyPI → My projects → Publishing → Add publisher
-#      · Publisher: GitHub Actions
-#      · Repository owner: difyz9
-#      · Repository name: reelkit
-#      · Workflow filename: publish.yml
-#      · Environment name: pypi
-#   2. Same on TestPyPI with environment name testpypi (optional).
-#   3. GitHub → Settings → Environments → create "pypi" (add required reviewers)
-#      and optionally "testpypi".
+# Setup checklist (pick one credential path):
+#   A. Trusted Publishing (no secret)
+#      1. The project already exists, so add the publisher on the project page:
+#         https://pypi.org/manage/project/reelkit/settings/publishing/
+#         · Publisher: GitHub Actions
+#         · Owner: difyz9 · Repository: reelkit
+#         · Workflow filename: publish.yml · Environment: pypi
+#      2. Repeat on TestPyPI with environment testpypi (optional).
+#      3. GitHub → Settings → Environments → create "pypi" (add required
+#         reviewers) and optionally "testpypi".
+#   B. API token fallback
+#      gh secret set PYPI_API_TOKEN --body 'pypi-...'
+#      (and TESTPYPI_API_TOKEN for the optional TestPyPI job)
+#
+# Verify either path without publishing a version:
+#   gh workflow run pypi-doctor.yml
 name: Publish to PyPI
 
 on:
@@ -79,16 +85,27 @@ jobs:
     environment:
       name: testpypi
       url: https://test.pypi.org/project/reelkit/
+    env:
+      TESTPYPI_TOKEN: ${{ secrets.TESTPYPI_API_TOKEN }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: release-dists
           path: dist/
-      - name: Publish to TestPyPI
+      - name: Publish to TestPyPI (trusted publishing)
+        if: env.TESTPYPI_TOKEN == ''
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
           packages-dir: dist/
+          skip-existing: true
+      - name: Publish to TestPyPI (API token)
+        if: env.TESTPYPI_TOKEN != ''
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
+          password: ${{ env.TESTPYPI_TOKEN }}
           skip-existing: true
 
   pypi-publish:
@@ -100,22 +117,36 @@ jobs:
     environment:
       name: pypi
       url: https://pypi.org/project/reelkit/
+    env:
+      # Optional fallback: set the repository secret PYPI_API_TOKEN to publish
+      # without a trusted publisher. Empty -> trusted publishing (OIDC).
+      PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: release-dists
           path: dist/
-      - name: Publish to PyPI
+      - name: Publish to PyPI (trusted publishing)
+        if: env.PYPI_TOKEN == ''
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+          skip-existing: true
+      - name: Publish to PyPI (API token)
+        if: env.PYPI_TOKEN != ''
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          password: ${{ env.PYPI_TOKEN }}
+          skip-existing: true
       - name: Explain a failed upload
         if: failure()
         run: |
           echo "::error::PyPI rejected the upload. Two common causes:"
-          echo "::error::1) invalid-publisher — the trusted publisher does not match this run's claims."
-          echo "::notice::   Expected claims: repository difyz9/reelkit, workflow .github/workflows/publish.yml, environment pypi."
-          echo "::notice::   Fix it at https://pypi.org/manage/account/publishing/, then re-run this job."
+          echo "::error::1) invalid-publisher — no trusted publisher matches this run's claims."
+          echo "::notice::   Claims: repository difyz9/reelkit, workflow .github/workflows/publish.yml, environment pypi."
+          echo "::notice::   Fix: PyPI → project reelkit → Settings → Publishing → add GitHub Actions publisher."
+          echo "::notice::   Or set the repository secret PYPI_API_TOKEN and this workflow will use it instead."
           echo "::error::2) HTTP 429 — new-project rate limit (at most 4 new names per 24 hours)."
           echo "::notice::   Wait 24 hours and re-run; the tag does not need to change."
           exit 1

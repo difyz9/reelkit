@@ -87,7 +87,8 @@ reelkit create --spec examples/scene.json --dry-run
 | [docs/storyboard.md](docs/storyboard.md) | `--spec` 结构化分镜格式与编译规则 |
 | [docs/architecture.md](docs/architecture.md) | 分层架构、目录结构、生命周期不变量 |
 | [docs/agent-bridge.md](docs/agent-bridge.md) | agent 子进程协议与请求账本 |
-| [docs/RELEASING.md](docs/RELEASING.md) | 版本号、Tag、PyPI 发布与占位符清理 |
+| [docs/for-agents.md](docs/for-agents.md) | 给 agent 的安装、使用与安全协议 |
+| [docs/RELEASING.md](docs/RELEASING.md) | 版本号、Tag、PyPI 发布与故障排查 |
 | [agent-kit/README.md](agent-kit/README.md) | Pi 宿主集成（12 个 `media_*` 工具、审批门） |
 | [skills/reelkit/SKILL.md](skills/reelkit/SKILL.md) | 让 agent 通过 bash 驱动 CLI 的 Skill |
 | [examples/](examples/) | 可直接 `--dry-run` 的示例请求 |
@@ -106,6 +107,8 @@ reelkit create --spec examples/scene.json --dry-run
 2. **子进程协议**：`reelkit-agent` 接收一个 JSON、返回一个 JSON，
    把「准备 → 预检 → 审批 → 提交 → 查询 → 下载」拆成不可跳过的步骤。
    Pi 宿主封装见 [agent-kit/](agent-kit/README.md)。
+
+给 agent 的完整安装与操作说明见 [docs/for-agents.md](docs/for-agents.md)。
 
 ## 费用与安全
 

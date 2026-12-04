@@ -87,6 +87,7 @@ signatures are language-neutral.
 | [docs/storyboard.md](docs/storyboard.md) | `--spec` brief format and compilation rules |
 | [docs/architecture.md](docs/architecture.md) | layering, project layout, lifecycle invariants |
 | [docs/agent-bridge.md](docs/agent-bridge.md) | agent subprocess protocol and request ledger |
+| [docs/for-agents.md](docs/for-agents.md) | install, usage and safety protocol for agents |
 | [agent-kit/README.md](agent-kit/README.md) | Pi host integration (12 `media_*` tools, approval gate) |
 | [examples/](examples/) | payloads you can run with `--dry-run` |
 
