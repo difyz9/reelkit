@@ -26,6 +26,8 @@
 #      gh secret set PYPI_API_TOKEN --body 'pypi-...'
 #      (and TESTPYPI_API_TOKEN for the optional TestPyPI job)
 #
+# TestPyPI is opt-in:  gh variable set ENABLE_TESTPYPI --body true
+#
 # Verify either path without publishing a version:
 #   gh workflow run publish.yml -f mode=check
 name: Publish to PyPI
@@ -56,25 +58,38 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Report the active credential path
+        run: |
+          if [ -n "${PYPI_TOKEN}" ]; then
+            echo "::notice::PYPI_API_TOKEN is set — releases use the token; the OIDC check below is informational."
+          else
+            echo "::notice::No PYPI_API_TOKEN — releases require a trusted publisher; checking it below."
+          fi
       - name: Exchange an OIDC token for a PyPI upload token
+        continue-on-error: ${{ env.PYPI_TOKEN != '' }}
         run: |
           python3 .github/scripts/check_publisher.py \
             pypi https://pypi.org/_/oidc/mint-token pypi
 
   check-testpypi:
     name: Check TestPyPI publisher
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check'
+    if: vars.ENABLE_TESTPYPI == 'true' && github.event_name == 'workflow_dispatch' && inputs.mode == 'check'
     runs-on: ubuntu-latest
     environment:
       name: testpypi
     permissions:
       contents: read
       id-token: write
+    env:
+      TESTPYPI_TOKEN: ${{ secrets.TESTPYPI_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Exchange an OIDC token for a TestPyPI upload token
+        continue-on-error: ${{ env.TESTPYPI_TOKEN != '' }}
         run: |
           python3 .github/scripts/check_publisher.py \
             testpypi https://test.pypi.org/_/oidc/mint-token testpypi
@@ -123,7 +138,7 @@ jobs:
   testpypi-publish:
     name: Publish → TestPyPI (optional)
     needs: release-build
-    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'publish'
+    if: vars.ENABLE_TESTPYPI == 'true' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'publish')
     runs-on: ubuntu-latest
     continue-on-error: true
     permissions:

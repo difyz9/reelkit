@@ -39,6 +39,11 @@ git push origin v0.2.0
 工作流判断规则：`secrets.PYPI_API_TOKEN` 存在时走 Token，否则走 OIDC。
 两个都不通时会明确报 `invalid-publisher`，并在日志里打印期望的 claims。
 
+**当前状态**：`PYPI_API_TOKEN` 已配置（2026-12-04），发布走 Token 路径，
+Trusted Publishing 可以之后再补、不需要改代码。TestPyPI 作业默认关闭，
+需要时用 `gh variable set ENABLE_TESTPYPI --body true` 打开
+（同时要配 `TESTPYPI_API_TOKEN` 或 TestPyPI 的 Trusted Publisher）。
+
 **验证配置是否生效**（不需要发版本、不会上传任何东西）：
 
 ```bash
@@ -49,8 +54,12 @@ gh run view --workflow publish.yml --log
 
 检查作业跑在 `publish.yml` **内部**（`mode=check` 只跑检查、不构建不上传）。
 这是刻意的：PyPI 按工作流**文件名**匹配发布者，单独的检查工作流永远匹配不上。
-输出 `trusted publisher OK` 表示之后 `git push origin v0.2.0` 会直接发布成功；
-失败会打印本次 claims 与期望字段的差异，改完重跑该工作流即可。
+
+- 没配 `PYPI_API_TOKEN` 时：OIDC 失败会**让检查失败**，输出本次 claims 与期望字段的差异。
+- 已配 `PYPI_API_TOKEN` 时：检查只做提示（OIDC 结果不阻塞），因为发布走 Token。
+
+真正验证 Token 路径的办法是跑一次 `mode=publish`：已发布的版本会被 `skip-existing`
+跳过，不会产生新版本，但会完整走一遍构建、鉴权与上传。
 
 发布已上传过的版本不会报错：两个发布步骤都带 `skip-existing: true`，
 重复推送同一个 tag 是幂等的（不会覆盖、也不会失败）。
