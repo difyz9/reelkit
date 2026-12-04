@@ -1,0 +1,18 @@
+mk-cli
+Copyright (c) 2026 mk-cli contributors
+
+This repository is licensed per directory:
+
+- All code outside `agent-kit/` is licensed under the MIT License; see LICENSE.
+  That covers `src/mkcli/`, `tests/`, `examples/`, `skills/` and `docs/`.
+- `agent-kit/` is adapted from the DramaClaw Agent Kit (SuperTale CE) and stays
+  under the Elastic License 2.0. See `agent-kit/LICENSES/Elastic-2.0.txt` and
+  `agent-kit/NOTICE`. The Elastic License 2.0 is source-available, not an OSI
+  open-source license, and its terms apply to `agent-kit/` only.
+
+Trademarks and brand names of Metaso (秘塔), MiniMax, KIE and DramaClaw belong
+to their respective owners. They are referenced only to describe the provider
+APIs this tool calls; no trademark rights are granted.
+
+No provider credentials, generated media or account data are distributed with
+this repository.

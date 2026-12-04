@@ -1,0 +1,23 @@
+{
+  "schema_version": "mk.agent-kit.v1",
+  "name": "mk-agent-kit",
+  "version": "0.1.0",
+  "license": "Elastic-2.0",
+  "source": "Adapted from DramaClaw Agent Kit (directory layout and host installation pattern)",
+  "supported_hosts": [
+    "pi"
+  ],
+  "requires": {
+    "python": ">=3.10",
+    "pi_tested_version": "1.5.2",
+    "python_module": "mkcli.agent"
+  },
+  "skills": [
+    "skills/mk-agent"
+  ],
+  "extensions": [
+    "hosts/pi/extension.ts"
+  ],
+  "transport": "one-json-document-per-stdin-subprocess",
+  "requires_upstream_service": false
+}

@@ -1,0 +1,10 @@
+{
+  "model": "gpt-image-2-5-sunburst-image-to-image",
+  "input": {
+    "prompt": "Keep the product and create a clean premium e-commerce poster.",
+    "input_urls": ["https://example.com/product.png"],
+    "resolution": "1K",
+    "aspect_ratio": "9:8",
+    "background": "opaque"
+  }
+}

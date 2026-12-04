@@ -1,0 +1,25 @@
+{
+  "subject": "A red fox carrying a folded paper lantern",
+  "scene": "A narrow stone path beside a quiet pond at dawn",
+  "visual": "Watercolor animation, soft blue shadows and warm lantern light",
+  "camera": "The camera tracks beside the fox at slow speed",
+  "sound": "Light paw steps on stone and reeds moving in the breeze",
+  "music": "N/A",
+  "duration": 8,
+  "resolution": "768P",
+  "ratio": "16:9",
+  "context_ir_enabled": false,
+  "shots": [
+    {
+      "start": 0,
+      "end": 3.5,
+      "action": "The fox stops at the water and unfolds the lantern"
+    },
+    {
+      "start": 3.5,
+      "end": 8,
+      "action": "The fox releases the lantern onto the pond and watches it float away",
+      "camera": "A close shot follows the lantern while the fox stays visible behind it"
+    }
+  ]
+}

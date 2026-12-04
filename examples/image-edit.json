@@ -1,0 +1,12 @@
+{
+  "model": "MiniMax-H3-Image",
+  "prompt": "Preserve the boat shape from <Picture 1> and use the sunset colors from <Picture 2>. Place the boat on a quiet lake.",
+  "size": "2560x1440",
+  "output_format": "webp",
+  "output_compression": 95,
+  "enhance_prompt": false,
+  "images": [
+    {"image_url": "https://example.com/boat.png"},
+    {"image_url": "https://example.com/sunset.webp"}
+  ]
+}

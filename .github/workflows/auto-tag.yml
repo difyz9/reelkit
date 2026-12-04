@@ -1,0 +1,80 @@
+# Auto-tag — bump the version and push a tag when a PR labelled
+#            "release: patch|minor|major" is merged into main.
+#
+# The tag then triggers publish.yml. Tagging manually works too:
+#   git tag v0.2.0 && git push origin v0.2.0
+name: Auto Tag on Release PR
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    if: |
+      github.event.pull_request.merged == true &&
+      (
+        contains(github.event.pull_request.labels.*.name, 'release: patch') ||
+        contains(github.event.pull_request.labels.*.name, 'release: minor') ||
+        contains(github.event.pull_request.labels.*.name, 'release: major')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read the current version
+        id: current
+        run: |
+          VERSION=$(python - <<'PY'
+          import pathlib
+          import re
+
+          text = pathlib.Path("src/mkcli/_version.py").read_text(encoding="utf-8")
+          print(re.search(r'__version__\s*=\s*"([^"]+)"', text).group(1))
+          PY
+          )
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Compute the next version from the PR labels
+        id: next
+        run: |
+          CURRENT="${{ steps.current.outputs.version }}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          LABELS='${{ toJson(github.event.pull_request.labels.*.name) }}'
+          if echo "$LABELS" | grep -q "release: major"; then
+            NEXT="$((MAJOR+1)).0.0"
+          elif echo "$LABELS" | grep -q "release: minor"; then
+            NEXT="${MAJOR}.$((MINOR+1)).0"
+          else
+            NEXT="${MAJOR}.${MINOR}.$((PATCH+1))"
+          fi
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+      - name: Bump the version in src/mkcli/_version.py
+        run: |
+          NEXT="${{ steps.next.outputs.version }}"
+          python - <<PY
+          import pathlib
+          import re
+
+          path = pathlib.Path("src/mkcli/_version.py")
+          text = path.read_text(encoding="utf-8")
+          text = re.sub(r'__version__\s*=\s*"[^"]+"', f'__version__ = "${NEXT}"', text)
+          path.write_text(text, encoding="utf-8")
+          PY
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/mkcli/_version.py
+          git commit -m "chore: bump version to ${{ steps.next.outputs.version }} [skip ci]"
+          git push origin main
+          git tag "v${{ steps.next.outputs.version }}"
+          git push origin "v${{ steps.next.outputs.version }}"

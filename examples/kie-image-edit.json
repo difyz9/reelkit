@@ -1,0 +1,13 @@
+{
+  "model": "gpt-image-2-image-to-image",
+  "input": {
+    "prompt": "Keep the subject from the first image and use the background from the second image.",
+    "input_urls": [
+      "https://example.com/subject.png",
+      "https://example.com/background.png"
+    ],
+    "resolution": "1K",
+    "aspect_ratio": "1:1",
+    "background": "auto"
+  }
+}

@@ -1,0 +1,33 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python 构建与缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# 凭证
+.env
+
+# 生成产物与本地状态（不放仓库）
+outputs/
+work/
+.agent-state/
+
+# agent 宿主的本地安装副本；源码在 skills/ 与 agent-kit/
+.agents/
+.pi/

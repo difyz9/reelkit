@@ -1,0 +1,90 @@
+# CI — lint once, then test the matrix, then prove the package builds.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint & format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Ruff — lint
+        run: ruff check .
+      - name: Ruff — format check
+        run: ruff format --check .
+
+  test:
+    name: Test / Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    needs: lint
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Test
+        run: python -m pytest
+
+  package:
+    name: Build & install wheel
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: Install the wheel and smoke the entry points
+        run: |
+          python -m pip install dist/*.whl
+          mk --version
+          mk create --prompt 'test' --dry-run > /dev/null
+          echo '{"operation":"doctor"}' | mk-agent --root "$PWD" > /dev/null
+      - name: Check the wheel payload
+        run: |
+          python - <<'PY'
+          import pathlib
+          import zipfile
+
+          wheel = next(pathlib.Path("dist").glob("*.whl"))
+          names = zipfile.ZipFile(wheel).namelist()
+          assert any(n.endswith("licenses/LICENSE") for n in names), names
+          assert any(n.endswith("licenses/NOTICE") for n in names), names
+          assert not any(n.startswith(("agent-kit", "tests", "docs")) for n in names), names
+          print(f"wheel ok: {len(names)} entries")
+          PY

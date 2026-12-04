@@ -1,0 +1,36 @@
+{
+  "subject": "The traveler defined by <Subject 1>",
+  "scene": "A new rooftop garden; do not reuse the reference background",
+  "visual": "Live-action, natural daylight",
+  "camera": "The camera tracks the traveler from the left at slow speed",
+  "sound": "Wind moves the leaves and footsteps cross the wooden deck",
+  "music": "N/A",
+  "duration": 5,
+  "resolution": "768P",
+  "ratio": "9:16",
+  "context_ir_enabled": false,
+  "references": [
+    {
+      "id": "traveler",
+      "role": "reference_image",
+      "url": "https://example.com/traveler.jpg",
+      "keep": "the traveler's face, short hair and green jacket",
+      "ignore": "the original background, pose and camera angle"
+    },
+    {
+      "id": "motion",
+      "role": "reference_video",
+      "url": "https://example.com/motion.mp4",
+      "keep": "the walking rhythm and camera tracking speed",
+      "ignore": "the source subject and background"
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 5,
+      "action": "The traveler walks past the planters and pauses at the railing",
+      "references": ["traveler", "motion"]
+    }
+  ]
+}

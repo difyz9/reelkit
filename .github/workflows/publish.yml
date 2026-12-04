@@ -1,0 +1,156 @@
+# Publish — triggered by pushing a version tag (e.g. v0.1.1), or manually.
+#
+# Flow:
+#   release-build ──┬─► testpypi-publish (optional smoke, never blocks)
+#                   └─► pypi-publish     (production, trusted publishing)
+#                        └─► github-release
+#
+# ⚠️  PyPI limits new project creation to 4 names per 24 hours. If the first
+#     publish returns 429, wait and re-run the failed job (or re-push the tag).
+#
+# Setup checklist:
+#   1. PyPI → My projects → Publishing → Add publisher
+#      · Publisher: GitHub Actions
+#      · Repository owner: OWNER
+#      · Repository name: mk-cli
+#      · Workflow filename: publish.yml
+#      · Environment name: pypi
+#   2. Same on TestPyPI with environment name testpypi (optional).
+#   3. GitHub → Settings → Environments → create "pypi" (add required reviewers)
+#      and optionally "testpypi".
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Check the tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VER=$(python - <<'PY'
+          import pathlib
+          import re
+
+          text = pathlib.Path("src/mkcli/_version.py").read_text(encoding="utf-8")
+          print(re.search(r'__version__\s*=\s*"([^"]+)"', text).group(1))
+          PY
+          )
+          echo "Tag version    : $VERSION"
+          echo "Package version: $PKG_VER"
+          if [ "$VERSION" != "$PKG_VER" ]; then
+            echo "::error::Version mismatch — tag=$VERSION package=$PKG_VER"
+            exit 1
+          fi
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+          if-no-files-found: error
+
+  testpypi-publish:
+    name: Publish → TestPyPI (optional)
+    needs: release-build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      id-token: write
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/mk-cli/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+      - name: Publish to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
+          skip-existing: true
+
+  pypi-publish:
+    name: Publish → PyPI
+    needs: release-build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/mk-cli/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+      - name: Explain a 429 failure
+        if: failure()
+        run: |
+          echo "::error::PyPI rejected the upload. The most likely cause is the new-project limit (HTTP 429)."
+          echo "::notice::PyPI allows at most 4 new project names per 24 hours."
+          echo "::notice::Wait 24 hours, then re-run the failed job; the tag does not need to change."
+          exit 1
+
+  github-release:
+    name: Create GitHub Release
+    needs: pypi-publish
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+      - name: Extract the changelog section for this version
+        id: changelog
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NOTES=$(awk "/^## \[?${VERSION}\]?/,/^## \[?[0-9]/" CHANGELOG.md | grep -v "^## " | head -50)
+          if [ -z "$NOTES" ]; then
+            NOTES="Released ${VERSION}. See CHANGELOG.md for details."
+          fi
+          {
+            echo "notes<<EOF"
+            echo "$NOTES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Create the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body: ${{ steps.changelog.outputs.notes }}
+          files: dist/*
+          draft: false
+          prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'a') || contains(github.ref_name, 'b') }}
