@@ -42,14 +42,15 @@ git push origin v0.2.0
 **验证配置是否生效**（不需要发版本、不会上传任何东西）：
 
 ```bash
-gh workflow run pypi-doctor.yml
-gh run list --workflow pypi-doctor.yml --limit 1
-gh run view --workflow pypi-doctor.yml --log
+gh workflow run publish.yml -f mode=check
+gh run list --workflow publish.yml --limit 1
+gh run view --workflow publish.yml --log
 ```
 
-`pypi-doctor` 用与真实发布**完全相同**的 claims 去 PyPI 换 token：
-`trusted publisher OK` 表示之后 `git push origin v0.2.0` 会直接发布成功；
-失败则打印本次 claims 与期望字段的差异，改完在 Actions 页面重跑即可。
+检查作业跑在 `publish.yml` **内部**（`mode=check` 只跑检查、不构建不上传）。
+这是刻意的：PyPI 按工作流**文件名**匹配发布者，单独的检查工作流永远匹配不上。
+输出 `trusted publisher OK` 表示之后 `git push origin v0.2.0` 会直接发布成功；
+失败会打印本次 claims 与期望字段的差异，改完重跑该工作流即可。
 
 发布已上传过的版本不会报错：两个发布步骤都带 `skip-existing: true`，
 重复推送同一个 tag 是幂等的（不会覆盖、也不会失败）。
@@ -157,7 +158,7 @@ environment: pypi
    名称必须完全一致。
 3. TestPyPI 在 https://test.pypi.org/manage/project/reelkit/settings/publishing/
    重复一次，Environment name 填 `testpypi`。
-4. 配好后跑一次 `gh workflow run pypi-doctor.yml` 确认（见「发布凭据」一节）。
+4. 配好后跑一次 `gh workflow run publish.yml -f mode=check` 确认（见「发布凭据」一节）。
 
 ## 仓库信息
 
