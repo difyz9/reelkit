@@ -109,12 +109,15 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
-      - name: Explain a 429 failure
+      - name: Explain a failed upload
         if: failure()
         run: |
-          echo "::error::PyPI rejected the upload. The most likely cause is the new-project limit (HTTP 429)."
-          echo "::notice::PyPI allows at most 4 new project names per 24 hours."
-          echo "::notice::Wait 24 hours, then re-run the failed job; the tag does not need to change."
+          echo "::error::PyPI rejected the upload. Two common causes:"
+          echo "::error::1) invalid-publisher — the trusted publisher does not match this run's claims."
+          echo "::notice::   Expected claims: repository difyz9/reelkit, workflow .github/workflows/publish.yml, environment pypi."
+          echo "::notice::   Fix it at https://pypi.org/manage/account/publishing/, then re-run this job."
+          echo "::error::2) HTTP 429 — new-project rate limit (at most 4 new names per 24 hours)."
+          echo "::notice::   Wait 24 hours and re-run; the tag does not need to change."
           exit 1
 
   github-release:

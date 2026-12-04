@@ -57,6 +57,58 @@ rm -rf dist/ build/
 > 若上传报 `403 Forbidden`，先确认 PyPI 上 `reelkit` 是否已被占用；
 > 若 `429 Too Many Requests`，说明触发了新项目速率限制（每 24 小时最多 4 个新包名），
 > 等 24 小时后重跑工作流即可，**不需要重新打 Tag**。
+> 若工作流报 `invalid-publisher`，说明 Trusted Publisher 与本次运行的 claims 不匹配，
+> 见下一节的自检表。
+
+## 用 API Token 临时发布（Trusted Publisher 未就绪时）
+
+`0.1.0` 就是用这种方式发布的：工作流的 `invalid-publisher` 失败不影响包本身，
+本地构建产物与工作流完全一致。
+
+```bash
+python -m venv /tmp/release-venv
+/tmp/release-venv/bin/pip install --upgrade build twine
+
+rm -rf dist/ build/
+/tmp/release-venv/bin/python -m build
+/tmp/release-venv/bin/twine check dist/*
+
+# 把 token 放进环境变量，不要写进仓库、命令历史或 issue
+read -rs PYPI_TOKEN && export PYPI_TOKEN
+TWINE_USERNAME=__token__ TWINE_PASSWORD="$PYPI_TOKEN" \
+  /tmp/release-venv/bin/twine upload --non-interactive dist/*
+unset PYPI_TOKEN
+```
+
+- Token 建议限定到 `reelkit` 这一个项目（PyPI → Account settings → API tokens）。
+- 用完立即在 PyPI 撤销；任何贴进聊天记录、日志或 CI 的 token 都应视为泄露。
+- 发布后补建 GitHub Release：
+  `gh release create v0.1.0 --title "reelkit 0.1.0" --notes-file <(sed -n '/## \[0.1.0\]/,/^## \[0\./p' CHANGELOG.md) dist/*`
+
+发布成功后，仍建议把 Trusted Publisher 配好，让后续版本走免密流程。
+
+## Trusted Publisher 自检表
+
+`invalid-publisher` 只会出现在「填错一个字段」的情况下，逐项核对：
+
+| 字段 | 必须是 |
+| --- | --- |
+| PyPI Project Name | `reelkit` |
+| Owner | `difyz9` |
+| Repository name | `reelkit` |
+| Workflow name | `publish.yml`（只写文件名，不带路径） |
+| Environment name | `pypi`（GitHub Environment 同名，工作流里写的是 `environment: pypi`） |
+
+失败的运行日志会打印本次 OIDC claims，可与上表逐项比对：
+
+```text
+sub: repo:difyz9/reelkit:environment:pypi
+repository: difyz9/reelkit
+workflow_ref: difyz9/reelkit/.github/workflows/publish.yml@refs/tags/v0.1.0
+environment: pypi
+```
+
+修好后在 Actions 页面 **Re-run failed jobs** 即可，不需要改 tag 或版本号。
 
 ## PyPI Trusted Publishing 配置
 
