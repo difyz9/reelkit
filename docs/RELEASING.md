@@ -39,10 +39,16 @@ git push origin v0.2.0
 工作流判断规则：`secrets.PYPI_API_TOKEN` 存在时走 Token，否则走 OIDC。
 两个都不通时会明确报 `invalid-publisher`，并在日志里打印期望的 claims。
 
-**当前状态**：`PYPI_API_TOKEN` 已配置（2026-12-04），发布走 Token 路径，
-Trusted Publishing 可以之后再补、不需要改代码。TestPyPI 作业默认关闭，
-需要时用 `gh variable set ENABLE_TESTPYPI --body true` 打开
-（同时要配 `TESTPYPI_API_TOKEN` 或 TestPyPI 的 Trusted Publisher）。
+**当前状态**：`PYPI_API_TOKEN` 已配置（2026-12-04），发布走 Token 路径。
+之后若要切回免密的 Trusted Publishing，先在 PyPI 项目页加好 publisher，再删除
+secret，工作流会自动改走 OIDC：
+
+```bash
+gh secret delete PYPI_API_TOKEN
+```
+
+TestPyPI 作业默认关闭，需要时用 `gh variable set ENABLE_TESTPYPI --body true`
+打开（同时要配 `TESTPYPI_API_TOKEN` 或 TestPyPI 的 Trusted Publisher）。
 
 **验证配置是否生效**（不需要发版本、不会上传任何东西）：
 
