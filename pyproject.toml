@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
-authors = [{ name = "reelkit contributors" }]
+authors = [{ name = "difyz9" }]
 keywords = [
   "cli",
   "h3",
@@ -50,11 +50,11 @@ reelkit = "reelkit.cli:main"
 reelkit-agent = "reelkit.agent.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/reelkit"
-Repository = "https://github.com/OWNER/reelkit"
-Issues = "https://github.com/OWNER/reelkit/issues"
-Changelog = "https://github.com/OWNER/reelkit/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/OWNER/reelkit/tree/main/docs"
+Homepage = "https://github.com/difyz9/reelkit"
+Repository = "https://github.com/difyz9/reelkit"
+Issues = "https://github.com/difyz9/reelkit/issues"
+Changelog = "https://github.com/difyz9/reelkit/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/difyz9/reelkit/tree/main/docs"
 
 # ---------------------------------------------------------------------------
 # Hatch build — src layout, version read from the package

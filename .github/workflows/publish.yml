@@ -11,7 +11,7 @@
 # Setup checklist:
 #   1. PyPI → My projects → Publishing → Add publisher
 #      · Publisher: GitHub Actions
-#      · Repository owner: OWNER
+#      · Repository owner: difyz9
 #      · Repository name: reelkit
 #      · Workflow filename: publish.yml
 #      · Environment name: pypi

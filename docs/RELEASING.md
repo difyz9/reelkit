@@ -67,7 +67,7 @@ rm -rf dist/ build/
    | 字段 | 值 |
    | --- | --- |
    | Publisher | GitHub Actions |
-   | Repository owner | 你的 GitHub 用户名 |
+   | Repository owner | `difyz9` |
    | Repository name | `reelkit` |
    | Workflow filename | `publish.yml` |
    | Environment name | `pypi` |
@@ -76,27 +76,24 @@ rm -rf dist/ build/
    防止误发布），可选创建 `testpypi`。
 3. TestPyPI 单独再配一次，环境名用 `testpypi`。
 
-## 首次发布前的仓库清理清单
+## 仓库信息
 
-这些占位符必须在公开前替换：
+| 项 | 值 |
+| --- | --- |
+| GitHub | <https://github.com/difyz9/reelkit> |
+| 默认分支 | `main` |
+| PyPI 包名 | `reelkit` |
+| Trusted Publisher owner | `difyz9` |
+| 徽章 | 已写入 `README.md` / `README.en.md` |
 
-```bash
-grep -rn "OWNER" pyproject.toml .github README.md README.en.md
-```
+`pyproject.toml` 的 `[project.urls]`、`.github/ISSUE_TEMPLATE/config.yml` 与
+`publish.yml` 顶部注释都已指向上述仓库，无需再改占位符。
+PyPI 徽章在首次发布前会显示 “package not found”，发布后自动生效。
 
-1. `pyproject.toml` 的 `[project.urls]`：`OWNER` → 你的 GitHub 用户名。
-2. `.github/ISSUE_TEMPLATE/config.yml` 与 `publish.yml` 顶部注释里的 `OWNER`。
-3. `README.md` / `README.en.md` 可以加徽章（替换 `<owner>`）：
+首次发布前建议在 GitHub 仓库设置里补齐：
 
-   ```markdown
-   [![CI](https://github.com/<owner>/reelkit/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/reelkit/actions/workflows/ci.yml)
-   [![PyPI version](https://img.shields.io/pypi/v/reelkit.svg)](https://pypi.org/project/reelkit/)
-   [![Python versions](https://img.shields.io/pypi/pyversions/reelkit.svg)](https://pypi.org/project/reelkit/)
-   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-   ```
-
-4. 仓库名设为 `reelkit`，描述与主题（`cli`、`video-generation`、`metaso`）可在
-   GitHub 仓库设置里补。
+- 描述：`CLI for Metaso MiniMax H3 / Seedance video, H3-Image and KIE image & sound APIs`
+- Topics：`cli`、`video-generation`、`image-generation`、`metaso`、`kie`、`python`
 
 ## 发布后自检
 

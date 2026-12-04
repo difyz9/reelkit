@@ -1,5 +1,10 @@
 # reelkit
 
+[![CI](https://github.com/difyz9/reelkit/actions/workflows/ci.yml/badge.svg)](https://github.com/difyz9/reelkit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/reelkit.svg)](https://pypi.org/project/reelkit/)
+[![Python](https://img.shields.io/pypi/pyversions/reelkit.svg)](https://pypi.org/project/reelkit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 秘塔 [MiniMax H3](https://metaso.cn/minimax-h3) 与 [KIE](https://docs.kie.ai) 媒体生成 API
 的命令行客户端：视频（H3 / Seedance）、Context IR 提示词优化、2K 再生成、H3-Image、
 GPT Image 2 / 2.5、Sounds，以及离线分镜编译。Python 3.10+，**运行时只用标准库**。

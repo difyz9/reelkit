@@ -1,5 +1,10 @@
 # reelkit
 
+[![CI](https://github.com/difyz9/reelkit/actions/workflows/ci.yml/badge.svg)](https://github.com/difyz9/reelkit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/reelkit.svg)](https://pypi.org/project/reelkit/)
+[![Python](https://img.shields.io/pypi/pyversions/reelkit.svg)](https://pypi.org/project/reelkit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Command-line client for the [Metaso](https://metaso.cn/minimax-h3) MiniMax H3 and
 [KIE](https://docs.kie.ai) media APIs: video (H3 / Seedance), Context IR prompt
 optimisation, 2K regeneration, H3-Image, GPT Image 2 / 2.5, Sounds, and an
